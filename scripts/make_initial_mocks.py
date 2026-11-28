@@ -1,8 +1,9 @@
 """Build the first mocks/ for the supermarket scenario from fixed inputs.
 
-This is a stand-in until the engine exists. Every derived number is computed here,
-asserted, and validated against backend/app/schemas.py. Once the engine is ready,
-scripts/dump_mocks.py replaces this file.
+Generator, calibration, price checks, weeks, CUSUM and flags come from backend/engine.
+The ladder and financing maths stays here until engine/ladder.py and engine/finance.py
+exist; then scripts/dump_mocks.py replaces this file. Rounding happens only here, at
+the output boundary (litres 1 dp, naira whole numbers, other ratios 3 dp).
 
 Run from the repo root:  python scripts/make_initial_mocks.py
 """
@@ -25,8 +26,16 @@ from app.schemas import (  # noqa: E402
     ControlChart,
     Financing,
     Purchase,
+    PurchaseCheck,
     Rung,
+    Week,
 )
+from engine.calibration import compute_calibration  # noqa: E402
+from engine.constants import CO2_KG_PER_LITRE, WEEKS_PER_MONTH  # noqa: E402
+from engine.cusum import H, K, estimate_sigma, extract_flags, run_cusum  # noqa: E402
+from engine.fuel_curve import build_generator, fuel_rate  # noqa: E402
+from engine.price_check import check_all, effective_litres  # noqa: E402
+from engine.weeks import week_index, with_rolling4  # noqa: E402
 
 MOCKS = ROOT / "mocks"
 SEED = 42
@@ -41,12 +50,8 @@ HOURS = [77.0] * N_WEEKS
 INTENSITY = [4.28, 4.35, 4.22, 4.38, 4.31, 4.26, 4.79, 4.86, 4.80, 4.88, 4.83, 4.85]
 I0 = 4.3
 CLEAN_WEEKS = 6
-K, H = 0.5, 4.0
 PRICE = 1750.0
-CO2_PER_L = 2.68
-WEEKS_PER_MONTH = 4.33
-SIGMA_FLOOR_FRAC = 0.05
-PLAUS_MARGIN = 0.25
+SECTOR = "retail with cooling"
 
 KVA_SIZES = [10, 15, 20, 25, 30, 40, 50, 60, 80, 100]
 HEADROOM = 2.0  # retail with cooling
@@ -54,17 +59,6 @@ DAY_HOURS_PER_DAY = 8
 DAYS_PER_WEEK = 7
 
 MIN_RATIO, RATE_PCT, TENOR = 1.3, 24.0, 24
-
-CAUSES = [
-    "higher business load or seasonal heat",
-    "fuel siphoned or short-delivered",
-    "inflated receipts",
-    "a fuel leak",
-    "a worn or badly serviced engine",
-    "adulterated diesel",
-    "extra loads connected",
-    "hour-meter problems",
-]
 
 
 def r1(x: float) -> float:
@@ -85,93 +79,41 @@ def fmt_naira(x: float) -> str:
 
 # --- Generator and calibration ----------------------------------------------
 
-rated_kw = KVA * PF
-no_load = F0 * rated_kw
-full_load = (F0 + F1) * rated_kw
-baseline_lph = CAL_LITRES / (CAL_END - CAL_START)
-load_kw = min(max((baseline_lph - no_load) / F1, 0.0), rated_kw)
-load_pct = 100 * load_kw / rated_kw
-lo, hi = no_load * (1 - PLAUS_MARGIN), full_load * (1 + PLAUS_MARGIN)
-plaus = "below" if baseline_lph < lo else "above" if baseline_lph > hi else "inside"
-assert plaus == "inside"
-assert abs(full_load - 9.79) < 0.01
+gen = build_generator(KVA, PF, "diesel", F0, F1)
+cal = compute_calibration(CAL_START, CAL_END, CAL_LITRES, gen)
+assert cal.plausibility == "inside"
+assert abs(gen.full_load_lph - 9.79) < 0.01
 
 generator = {
     "kva": KVA,
-    "rated_kw": r3(rated_kw),
+    "rated_kw": r3(gen.rated_kw),
     "power_factor": PF,
     "fuel_type": "diesel",
     "f0": F0,
     "f1": F1,
-    "full_load_lph": r3(full_load),
-    "no_load_lph": r3(no_load),
+    "full_load_lph": r3(gen.full_load_lph),
+    "no_load_lph": r3(gen.no_load_lph),
 }
 calibration = {
     "hours_start": CAL_START,
     "hours_end": CAL_END,
     "litres_refilled": CAL_LITRES,
-    "baseline_lph": r3(baseline_lph),
-    "implied_load_kw": r1(load_kw),
-    "implied_load_pct": r1(load_pct),
-    "plausibility": plaus,
-    "message": (
-        f"{baseline_lph:.1f} L/h is inside the expected range for a {KVA} kVA generator "
-        f"({lo:.1f} to {hi:.1f} L/h). It implies an average load of about "
-        f"{load_kw:.1f} kW ({load_pct:.0f}% of capacity)."
-    ),
+    "baseline_lph": r3(cal.baseline_lph),
+    "implied_load_kw": r1(cal.implied_load_kw),
+    "implied_load_pct": r1(cal.implied_load_pct),
+    "plausibility": cal.plausibility,
+    "message": cal.message,
 }
-
-# --- Weeks, CUSUM and flag ----------------------------------------------------
-
-litres = [i * h for i, h in zip(INTENSITY, HOURS)]
-sigma = max(statistics.stdev(INTENSITY[:CLEAN_WEEKS]), SIGMA_FLOOR_FRAC * I0)
-
-cusum, s = [], 0.0
-for i in INTENSITY:
-    s = max(0.0, s + (i - I0) / sigma - K)
-    cusum.append(s)
-flagged = [c > H for c in cusum]
-
-detected_week = flagged.index(True) + 1
-last_zero = max(w for w in range(1, detected_week) if cusum[w - 1] == 0.0)
-start_week = last_zero + 1
-last_flagged = max(w for w in range(1, N_WEEKS + 1) if flagged[w - 1])
-window = range(start_week, last_flagged + 1)
-flag_litres = sum((INTENSITY[w - 1] - I0) * HOURS[w - 1] for w in window)
-flag_naira = flag_litres * PRICE
-flag_co2 = flag_litres * CO2_PER_L
-
-assert start_week == 7, start_week
-assert detected_week == 9, detected_week
-
-weeks = []
-for w in range(1, N_WEEKS + 1):
-    if w >= 4:
-        roll = sum(litres[w - 4 : w]) / sum(HOURS[w - 4 : w])
-    else:
-        roll = None
-    weeks.append(
-        {
-            "week": w,
-            "start_date": (START + timedelta(weeks=w - 1)).isoformat(),
-            "litres": r1(litres[w - 1]),
-            "hours": HOURS[w - 1],
-            "intensity": r3(INTENSITY[w - 1]),
-            "rolling4": None if roll is None else r3(roll),
-            "cusum": r3(cusum[w - 1]),
-            "flagged": flagged[w - 1],
-            "status": "ok",
-            "temp_c": None,
-        }
-    )
+load_kw = cal.implied_load_kw
 
 # --- Purchases ----------------------------------------------------------------
+# Weekly totals are this week's litres rounded to 5 L, split into 2-3 deliveries.
 
+litres = [i * h for i, h in zip(INTENSITY, HOURS)]
 rng = random.Random(SEED)
 HARD_WEEK = 8
 HARD_LITRES, HARD_PRICE, HARD_BANK = 250.0, 1750.0, 358_750.0
-hard_effective = HARD_BANK / HARD_PRICE
-assert hard_effective == 205.0
+HARD_EFFECTIVE = 205
 
 
 def split(total: int, parts: int) -> list[int]:
@@ -184,14 +126,12 @@ def split(total: int, parts: int) -> list[int]:
             return [s * 5 for s in sizes]
 
 
-raw = []  # (week, litres_effective, unit_price, source, is_hard)
+raw = []  # (week, slot, litres, unit_price, source, is_hard)
 for w in range(1, N_WEEKS + 1):
     total = int(5 * round(litres[w - 1] / 5))
     if w == HARD_WEEK:
-        rest = total - int(hard_effective)
-        others = split(rest, 2)
         raw.append((w, 0, HARD_LITRES, HARD_PRICE, "receipt", True))
-        for j, q in enumerate(others, start=1):
+        for j, q in enumerate(split(total - HARD_EFFECTIVE, 2), start=1):
             raw.append((w, j, float(q), None, None, False))
     else:
         for j, q in enumerate(split(total, rng.choice([2, 3]))):
@@ -203,9 +143,10 @@ n_bank = round(0.7 * n_normal)
 normal_sources = ["bank_alert"] * n_bank + ["receipt"] * (n_normal - n_bank)
 rng.shuffle(normal_sources)
 
-purchases = []
-eff_prices: list[float] = []
-week_effective = {w: 0.0 for w in range(1, N_WEEKS + 1)}
+BLANK_CHECK = PurchaseCheck(
+    hard_flag=False, hard_gap_pct=None, soft_warning=False, price_vs_median_pct=None, message=None
+)
+unchecked: list[Purchase] = []
 for n, (w, j, q, price, source, is_hard) in enumerate(raw, start=1):
     day = START + timedelta(weeks=w - 1, days=min(6, j * 3 + rng.randint(0, 2)))
     if price is None:
@@ -215,68 +156,106 @@ for n, (w, j, q, price, source, is_hard) in enumerate(raw, start=1):
     amount = q * price
     if is_hard:
         bank = HARD_BANK
-        eff_litres = bank / price
-        gap_pct = 100 * (bank - amount) / amount
-        hard_dev = abs(amount - bank) / bank
-        assert hard_dev > 0.02
-        message = (
-            f"Receipt says {fmt_naira(amount)}; bank alert says {fmt_naira(bank)} "
-            f"(−{abs(gap_pct):.0f}%)."
-        )
     else:
         bank = amount if source == "bank_alert" else None
-        eff_litres = q
-        gap_pct = 0.0 if bank is not None else None
-        message = None
-    eff_price = (bank if bank is not None else amount) / eff_litres
-    recent = eff_prices[-3:]
-    vs_median = (
-        100 * (eff_price - statistics.median(recent)) / statistics.median(recent)
-        if recent
-        else None
-    )
-    soft = vs_median is not None and abs(vs_median) > 10
-    eff_prices.append(eff_price)
-    week_effective[w] += eff_litres
-    purchases.append(
-        {
-            "id": f"sm-p{n:03d}",
-            "date": day.isoformat(),
-            "litres": r1(q),
-            "unit_price": naira(price),
-            "amount_paid": naira(amount),
-            "bank_amount": None if bank is None else naira(bank),
-            "source": source,
-            "confidence": None,
-            "confirmed": True,
-            "check": {
-                "hard_flag": is_hard,
-                "hard_gap_pct": None if gap_pct is None else r1(gap_pct),
-                "soft_warning": soft,
-                "price_vs_median_pct": None if vs_median is None else r1(vs_median),
-                "message": message,
-            },
-            "image_url": None,
-            "_week": w,
-            "_effective_litres": eff_litres,
-        }
+    unchecked.append(
+        Purchase(
+            id=f"sm-p{n:03d}",
+            date=day,
+            litres=q,
+            unit_price=price,
+            amount_paid=amount,
+            bank_amount=bank,
+            source=source,
+            confidence=None,
+            confirmed=True,
+            check=BLANK_CHECK,
+            image_url=None,
+        )
     )
 
+checked = check_all(unchecked)
+
+week_effective = {w: 0.0 for w in range(1, N_WEEKS + 1)}
+for p in checked:
+    week_effective[week_index(p.date, START)] += effective_litres(p) or 0.0
 for w in range(1, N_WEEKS + 1):
     assert week_effective[w] == 5 * round(litres[w - 1] / 5), (w, week_effective[w])
-    ws = START + timedelta(weeks=w - 1)
-    assert all(
-        ws <= date.fromisoformat(p["date"]) < ws + timedelta(days=7)
-        for p in purchases
-        if p["_week"] == w
-    )
-hard = [p for p in purchases if p["check"]["hard_flag"]]
-assert len(hard) == 1 and hard[0]["_week"] == HARD_WEEK
-assert hard[0]["check"]["hard_gap_pct"] == -18.0
-assert not any(p["check"]["soft_warning"] for p in purchases)
+hard = [p for p in checked if p.check.hard_flag]
+assert len(hard) == 1 and week_index(hard[0].date, START) == HARD_WEEK
+assert effective_litres(hard[0]) == HARD_EFFECTIVE
+assert hard[0].check.hard_gap_pct is not None and r1(hard[0].check.hard_gap_pct) == -18.0
+assert not any(p.check.soft_warning for p in checked)
 
-flag_purchase_ids = [p["id"] for p in hard] + [
-    p["id"] for p in purchases if p["_week"] in window and not p["check"]["hard_flag"]
+purchases = [
+    {
+        "id": p.id,
+        "date": p.date.isoformat(),
+        "litres": r1(p.litres),
+        "unit_price": naira(p.unit_price),
+        "amount_paid": naira(p.amount_paid),
+        "bank_amount": None if p.bank_amount is None else naira(p.bank_amount),
+        "source": p.source,
+        "confidence": p.confidence,
+        "confirmed": p.confirmed,
+        "check": {
+            "hard_flag": p.check.hard_flag,
+            "hard_gap_pct": None if p.check.hard_gap_pct is None else r1(p.check.hard_gap_pct),
+            "soft_warning": p.check.soft_warning,
+            "price_vs_median_pct": (
+                None if p.check.price_vs_median_pct is None else r1(p.check.price_vs_median_pct)
+            ),
+            "message": p.check.message,
+        },
+        "image_url": p.image_url,
+    }
+    for p in checked
+]
+
+# --- Weeks, CUSUM and flag ----------------------------------------------------
+# Weekly litres are the exact intensity x hours inputs (not the 5 L-rounded purchases).
+
+week_models = with_rolling4(
+    [
+        Week(
+            week=w,
+            start_date=START + timedelta(weeks=w - 1),
+            litres=litres[w - 1],
+            hours=HOURS[w - 1],
+            intensity=INTENSITY[w - 1],
+            rolling4=None,
+            cusum=0.0,
+            flagged=False,
+            status="ok",
+            temp_c=None,
+        )
+        for w in range(1, N_WEEKS + 1)
+    ]
+)
+sigma = estimate_sigma(INTENSITY[:CLEAN_WEEKS], I0)
+week_models = run_cusum(week_models, I0, sigma, K, H)
+[flag] = extract_flags(week_models, I0, PRICE, checked, [], SECTOR)
+
+assert flag.start_week == 7, flag.start_week
+assert flag.detected_week == 9, flag.detected_week
+assert not flag.load_check.explained_by_load
+last_flagged = max(w.week for w in week_models if w.flagged)
+flag_weeks = last_flagged - flag.start_week + 1
+
+weeks = [
+    {
+        "week": w.week,
+        "start_date": w.start_date.isoformat(),
+        "litres": r1(w.litres),
+        "hours": w.hours,
+        "intensity": None if w.intensity is None else r3(w.intensity),
+        "rolling4": None if w.rolling4 is None else r3(w.rolling4),
+        "cusum": r3(w.cusum),
+        "flagged": w.flagged,
+        "status": w.status,
+        "temp_c": w.temp_c,
+    }
+    for w in week_models
 ]
 
 
@@ -285,7 +264,7 @@ def spent(p: dict) -> float:
 
 
 totals = {
-    "litres_bought": r1(sum(p["_effective_litres"] for p in purchases)),
+    "litres_bought": r1(sum(effective_litres(p) or 0.0 for p in checked)),
     "naira_spent": naira(sum(spent(p) for p in purchases)),
     "weeks": N_WEEKS,
 }
@@ -296,10 +275,10 @@ supermarket = {
     "id": "supermarket",
     "name": "Bello Supermarket",
     "city": "Surulere, Lagos",
-    "sector": "retail with cooling",
+    "sector": SECTOR,
     "is_synthetic": True,
     "generator_kva": KVA,
-    "headline": f"{fmt_naira(flag_naira)} unaccounted since week {start_week}",
+    "headline": f"{fmt_naira(flag.naira)} unaccounted since week {flag.start_week}",
     "state": "drift",
 }
 demo = [
@@ -334,31 +313,32 @@ chart = {
     "weeks": weeks,
     "flags": [
         {
-            "start_week": start_week,
-            "detected_week": detected_week,
-            "litres": r1(flag_litres),
-            "naira": naira(flag_naira),
-            "co2_kg": r1(flag_co2),
+            "start_week": flag.start_week,
+            "detected_week": flag.detected_week,
+            "litres": r1(flag.litres),
+            "naira": naira(flag.naira),
+            "co2_kg": r1(flag.co2_kg),
+            "litres_at_detection": r1(flag.litres_at_detection),
+            "naira_at_detection": naira(flag.naira_at_detection),
             "load_check": {
-                "temp_anomaly_c": None,
-                "equipment_changes": [],
-                "explained_by_load": False,
+                "temp_anomaly_c": flag.load_check.temp_anomaly_c,
+                "equipment_changes": flag.load_check.equipment_changes,
+                "explained_by_load": flag.load_check.explained_by_load,
             },
-            "causes": CAUSES,
-            "purchase_ids": flag_purchase_ids,
+            "causes": flag.causes,
+            "purchase_ids": flag.purchase_ids,
         }
     ],
     "totals": totals,
     "price_per_litre": PRICE,
 }
 
-# --- Ladder -------------------------------------------------------------------
+# --- Ladder (moves to engine/ladder.py) --------------------------------------
 
 hours_week = statistics.mean(HOURS)
-flag_weeks = len(window)
 
 # Rung 1: fuel control. Saving = unaccounted litres per week x price.
-fc_l_week = flag_litres / flag_weeks
+fc_l_week = flag.litres / flag_weeks
 fc_l_month = fc_l_week * WEEKS_PER_MONTH
 fuel_control = {
     "rank": 1,
@@ -368,11 +348,11 @@ fuel_control = {
     "capex_naira": 0,
     "naira_per_month": naira(fc_l_month * PRICE),
     "litres_per_month": r1(fc_l_month),
-    "co2_kg_per_month": r1(fc_l_month * CO2_PER_L),
+    "co2_kg_per_month": r1(fc_l_month * CO2_KG_PER_LITRE),
     "payback_months": 0,
     "detail": {
         "excess_litres_per_week": r1(fc_l_week),
-        "flag_start_week": start_week,
+        "flag_start_week": flag.start_week,
         "flag_weeks": flag_weeks,
     },
     "assumptions": [
@@ -386,9 +366,9 @@ fuel_control = {
 need_kva = load_kw * HEADROOM / PF
 to_kva = min(s for s in KVA_SIZES if s >= need_kva)
 assert to_kva == 30, to_kva
-to_rated = to_kva * PF
-f_old = F0 * rated_kw + F1 * load_kw
-f_new = F0 * to_rated + F1 * load_kw
+to_gen = build_generator(to_kva, PF, "diesel", F0, F1)
+f_old = fuel_rate(load_kw, gen.rated_kw, F0, F1)
+f_new = fuel_rate(load_kw, to_gen.rated_kw, F0, F1)
 rs_l_week = (f_old - f_new) * hours_week
 rs_l_month = rs_l_week * WEEKS_PER_MONTH
 right_size = {
@@ -399,7 +379,7 @@ right_size = {
     "capex_naira": None,
     "naira_per_month": naira(rs_l_month * PRICE),
     "litres_per_month": r1(rs_l_month),
-    "co2_kg_per_month": r1(rs_l_month * CO2_PER_L),
+    "co2_kg_per_month": r1(rs_l_month * CO2_KG_PER_LITRE),
     "payback_months": None,
     "detail": {
         "from_kva": KVA,
@@ -431,7 +411,7 @@ solar = {
     "capex_naira": None,
     "naira_per_month": naira(so_l_month * PRICE),
     "litres_per_month": r1(so_l_month),
-    "co2_kg_per_month": r1(so_l_month * CO2_PER_L),
+    "co2_kg_per_month": r1(so_l_month * CO2_KG_PER_LITRE),
     "payback_months": None,
     "detail": {
         "daytime_hours_per_week": day_hours_week,
@@ -448,13 +428,13 @@ solar = {
 }
 ladder = [fuel_control, right_size, solar]
 
-# --- Financing ----------------------------------------------------------------
+# --- Financing (moves to engine/finance.py) ----------------------------------
 
 monthly = WEEKS_PER_MONTH / N_WEEKS  # 12-week total -> monthly
 bank_total = sum(p["bank_amount"] for p in purchases if p["bank_amount"] is not None)
 cash_total = sum(p["amount_paid"] for p in purchases if p["bank_amount"] is None)
 bank_m, cash_m = bank_total * monthly, cash_total * monthly
-cap_m = full_load * hours_week * WEEKS_PER_MONTH * PRICE
+cap_m = gen.full_load_lph * hours_week * WEEKS_PER_MONTH * PRICE
 capped = bank_m + cash_m > cap_m
 verified_m = min(bank_m + cash_m, cap_m)
 saving = right_size["naira_per_month"]
@@ -481,16 +461,13 @@ financing = {
     "coverage_ratio_at_quote": None,
     "readiness": "fix_waste_first",
     "reasons": [
-        f"Fuel use has drifted above baseline since week {start_week}, "
+        f"Fuel use has drifted above baseline since week {flag.start_week}, "
         "and the load check does not explain it. Fix the waste before financing.",
         "Illustrative lender terms; the lender sets these",
     ],
 }
 
 # --- Validate and write -------------------------------------------------------
-
-for p in purchases:
-    del p["_week"], p["_effective_litres"]
 
 BANNED = ["theft", "fraud", "stolen", "caught", "proven"]
 outputs = {
@@ -508,12 +485,14 @@ for name, (data, model, many) in outputs.items():
     assert not any(b in text.lower() for b in BANNED), name
     (MOCKS / name).write_text(text, encoding="utf-8")
 
-print(f"sigma            {sigma:.4f} (std {statistics.stdev(INTENSITY[:CLEAN_WEEKS]):.4f}, floor {SIGMA_FLOOR_FRAC * I0:.4f})")
-print("cusum            " + ", ".join(f"{c:.2f}" for c in cusum))
-print(f"flag start       week {start_week}")
-print(f"flag detected    week {detected_week}")
-print(f"flag window      weeks {start_week}-{last_flagged} ({flag_weeks} weeks)")
-print(f"flag litres      {flag_litres:.1f} L")
-print(f"flag naira       {fmt_naira(flag_naira)}")
-print(f"flag CO2         {flag_co2:.1f} kg")
-print(f"wrote            {', '.join(outputs)}")
+print(f"sigma               {sigma:.4f}")
+print("cusum               " + ", ".join(f"{w.cusum:.2f}" for w in week_models))
+print(f"flag start          week {flag.start_week}")
+print(f"flag detected       week {flag.detected_week}")
+print(f"flag window         weeks {flag.start_week}-{last_flagged} ({flag_weeks} weeks)")
+print(f"flag litres         {flag.litres:.1f} L")
+print(f"flag naira          {fmt_naira(flag.naira)}")
+print(f"flag CO2            {flag.co2_kg:.1f} kg")
+print(f"litres at detection {flag.litres_at_detection:.1f} L")
+print(f"naira at detection  {fmt_naira(flag.naira_at_detection)}")
+print(f"wrote               {', '.join(outputs)}")
