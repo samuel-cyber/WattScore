@@ -188,6 +188,8 @@
       "litres": 247.2,
       "naira": 432548,
       "co2_kg": 662.4,
+      "litres_at_detection": 119.4,
+      "naira_at_detection": 208863,
       "load_check": {
         "temp_anomaly_c": null,
         "equipment_changes": [],

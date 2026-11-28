@@ -139,8 +139,12 @@ class Flag(Contract):
     start_week: int
     detected_week: int
     litres: float
+    """Unaccounted litres from start_week to the last flagged week."""
     naira: float
     co2_kg: float
+    litres_at_detection: float
+    """Unaccounted litres from start_week to detected_week."""
+    naira_at_detection: float
     load_check: LoadCheck
     causes: list[str]
     """Ordered; load always first."""
