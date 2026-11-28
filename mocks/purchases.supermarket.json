@@ -1,0 +1,553 @@
+[
+  {
+    "id": "sm-p001",
+    "date": "2026-09-07",
+    "litres": 180.0,
+    "unit_price": 1790,
+    "amount_paid": 322200,
+    "bank_amount": 322200,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": null,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p002",
+    "date": "2026-09-12",
+    "litres": 150.0,
+    "unit_price": 1730,
+    "amount_paid": 259500,
+    "bank_amount": 259500,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": -3.4,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p003",
+    "date": "2026-09-15",
+    "litres": 145.0,
+    "unit_price": 1760,
+    "amount_paid": 255200,
+    "bank_amount": null,
+    "source": "receipt",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": null,
+      "soft_warning": false,
+      "price_vs_median_pct": 0.0,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p004",
+    "date": "2026-09-19",
+    "litres": 190.0,
+    "unit_price": 1790,
+    "amount_paid": 340100,
+    "bank_amount": 340100,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": 1.7,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p005",
+    "date": "2026-09-22",
+    "litres": 70.0,
+    "unit_price": 1760,
+    "amount_paid": 123200,
+    "bank_amount": null,
+    "source": "receipt",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": null,
+      "soft_warning": false,
+      "price_vs_median_pct": 0.0,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p006",
+    "date": "2026-09-26",
+    "litres": 255.0,
+    "unit_price": 1770,
+    "amount_paid": 451350,
+    "bank_amount": null,
+    "source": "receipt",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": null,
+      "soft_warning": false,
+      "price_vs_median_pct": 0.6,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p007",
+    "date": "2026-09-30",
+    "litres": 140.0,
+    "unit_price": 1690,
+    "amount_paid": 236600,
+    "bank_amount": null,
+    "source": "receipt",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": null,
+      "soft_warning": false,
+      "price_vs_median_pct": -4.5,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p008",
+    "date": "2026-10-02",
+    "litres": 195.0,
+    "unit_price": 1740,
+    "amount_paid": 339300,
+    "bank_amount": 339300,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": -1.1,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p009",
+    "date": "2026-10-07",
+    "litres": 130.0,
+    "unit_price": 1730,
+    "amount_paid": 224900,
+    "bank_amount": 224900,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": -0.6,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p010",
+    "date": "2026-10-08",
+    "litres": 200.0,
+    "unit_price": 1760,
+    "amount_paid": 352000,
+    "bank_amount": 352000,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": 1.7,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p011",
+    "date": "2026-10-14",
+    "litres": 70.0,
+    "unit_price": 1690,
+    "amount_paid": 118300,
+    "bank_amount": 118300,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": -2.9,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p012",
+    "date": "2026-10-15",
+    "litres": 150.0,
+    "unit_price": 1750,
+    "amount_paid": 262500,
+    "bank_amount": 262500,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": 1.2,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p013",
+    "date": "2026-10-18",
+    "litres": 110.0,
+    "unit_price": 1710,
+    "amount_paid": 188100,
+    "bank_amount": 188100,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": -2.3,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p014",
+    "date": "2026-10-20",
+    "litres": 245.0,
+    "unit_price": 1710,
+    "amount_paid": 418950,
+    "bank_amount": 418950,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": 0.0,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p015",
+    "date": "2026-10-24",
+    "litres": 125.0,
+    "unit_price": 1780,
+    "amount_paid": 222500,
+    "bank_amount": null,
+    "source": "receipt",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": null,
+      "soft_warning": false,
+      "price_vs_median_pct": 4.1,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p016",
+    "date": "2026-10-27",
+    "litres": 250.0,
+    "unit_price": 1750,
+    "amount_paid": 437500,
+    "bank_amount": 358750,
+    "source": "receipt",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": true,
+      "hard_gap_pct": -18.0,
+      "soft_warning": false,
+      "price_vs_median_pct": 2.3,
+      "message": "Receipt says ₦437,500; bank alert says ₦358,750 (−18%)."
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p017",
+    "date": "2026-10-31",
+    "litres": 35.0,
+    "unit_price": 1760,
+    "amount_paid": 61600,
+    "bank_amount": 61600,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": 0.6,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p018",
+    "date": "2026-11-01",
+    "litres": 135.0,
+    "unit_price": 1820,
+    "amount_paid": 245700,
+    "bank_amount": 245700,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": 3.4,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p019",
+    "date": "2026-11-02",
+    "litres": 125.0,
+    "unit_price": 1740,
+    "amount_paid": 217500,
+    "bank_amount": null,
+    "source": "receipt",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": null,
+      "soft_warning": false,
+      "price_vs_median_pct": -1.1,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p020",
+    "date": "2026-11-07",
+    "litres": 110.0,
+    "unit_price": 1740,
+    "amount_paid": 191400,
+    "bank_amount": 191400,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": -1.1,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p021",
+    "date": "2026-11-08",
+    "litres": 135.0,
+    "unit_price": 1700,
+    "amount_paid": 229500,
+    "bank_amount": 229500,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": -2.3,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p022",
+    "date": "2026-11-10",
+    "litres": 150.0,
+    "unit_price": 1750,
+    "amount_paid": 262500,
+    "bank_amount": 262500,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": 0.6,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p023",
+    "date": "2026-11-13",
+    "litres": 225.0,
+    "unit_price": 1720,
+    "amount_paid": 387000,
+    "bank_amount": 387000,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": -1.1,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p024",
+    "date": "2026-11-17",
+    "litres": 180.0,
+    "unit_price": 1750,
+    "amount_paid": 315000,
+    "bank_amount": 315000,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": 1.7,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p025",
+    "date": "2026-11-21",
+    "litres": 115.0,
+    "unit_price": 1750,
+    "amount_paid": 201250,
+    "bank_amount": null,
+    "source": "receipt",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": null,
+      "soft_warning": false,
+      "price_vs_median_pct": 0.0,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p026",
+    "date": "2026-11-22",
+    "litres": 75.0,
+    "unit_price": 1750,
+    "amount_paid": 131250,
+    "bank_amount": 131250,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": 0.0,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p027",
+    "date": "2026-11-23",
+    "litres": 105.0,
+    "unit_price": 1790,
+    "amount_paid": 187950,
+    "bank_amount": 187950,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": 2.3,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p028",
+    "date": "2026-11-28",
+    "litres": 135.0,
+    "unit_price": 1810,
+    "amount_paid": 244350,
+    "bank_amount": null,
+    "source": "receipt",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": null,
+      "soft_warning": false,
+      "price_vs_median_pct": 3.4,
+      "message": null
+    },
+    "image_url": null
+  },
+  {
+    "id": "sm-p029",
+    "date": "2026-11-29",
+    "litres": 135.0,
+    "unit_price": 1710,
+    "amount_paid": 230850,
+    "bank_amount": 230850,
+    "source": "bank_alert",
+    "confidence": null,
+    "confirmed": true,
+    "check": {
+      "hard_flag": false,
+      "hard_gap_pct": 0.0,
+      "soft_warning": false,
+      "price_vs_median_pct": -4.5,
+      "message": null
+    },
+    "image_url": null
+  }
+]

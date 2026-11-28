@@ -1,0 +1,232 @@
+{
+  "business": {
+    "id": "supermarket",
+    "name": "Bello Supermarket",
+    "city": "Surulere, Lagos",
+    "sector": "retail with cooling",
+    "is_synthetic": true,
+    "generator_kva": 40,
+    "headline": "₦432,548 unaccounted since week 7",
+    "state": "drift"
+  },
+  "generator": {
+    "kva": 40,
+    "rated_kw": 32.0,
+    "power_factor": 0.8,
+    "fuel_type": "diesel",
+    "f0": 0.033,
+    "f1": 0.273,
+    "full_load_lph": 9.792,
+    "no_load_lph": 1.056
+  },
+  "calibration": {
+    "hours_start": 1000.0,
+    "hours_end": 1005.0,
+    "litres_refilled": 21.5,
+    "baseline_lph": 4.3,
+    "implied_load_kw": 11.9,
+    "implied_load_pct": 37.1,
+    "plausibility": "inside",
+    "message": "4.3 L/h is inside the expected range for a 40 kVA generator (0.8 to 12.2 L/h). It implies an average load of about 11.9 kW (37% of capacity)."
+  },
+  "baseline": {
+    "lph": 4.3,
+    "sigma": 0.215,
+    "k": 0.5,
+    "h": 4.0
+  },
+  "weeks": [
+    {
+      "week": 1,
+      "start_date": "2026-09-07",
+      "litres": 329.6,
+      "hours": 77.0,
+      "intensity": 4.28,
+      "rolling4": null,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": null
+    },
+    {
+      "week": 2,
+      "start_date": "2026-09-14",
+      "litres": 334.9,
+      "hours": 77.0,
+      "intensity": 4.35,
+      "rolling4": null,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": null
+    },
+    {
+      "week": 3,
+      "start_date": "2026-09-21",
+      "litres": 324.9,
+      "hours": 77.0,
+      "intensity": 4.22,
+      "rolling4": null,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": null
+    },
+    {
+      "week": 4,
+      "start_date": "2026-09-28",
+      "litres": 337.3,
+      "hours": 77.0,
+      "intensity": 4.38,
+      "rolling4": 4.308,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": null
+    },
+    {
+      "week": 5,
+      "start_date": "2026-10-05",
+      "litres": 331.9,
+      "hours": 77.0,
+      "intensity": 4.31,
+      "rolling4": 4.315,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": null
+    },
+    {
+      "week": 6,
+      "start_date": "2026-10-12",
+      "litres": 328.0,
+      "hours": 77.0,
+      "intensity": 4.26,
+      "rolling4": 4.292,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": null
+    },
+    {
+      "week": 7,
+      "start_date": "2026-10-19",
+      "litres": 368.8,
+      "hours": 77.0,
+      "intensity": 4.79,
+      "rolling4": 4.435,
+      "cusum": 1.779,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": null
+    },
+    {
+      "week": 8,
+      "start_date": "2026-10-26",
+      "litres": 374.2,
+      "hours": 77.0,
+      "intensity": 4.86,
+      "rolling4": 4.555,
+      "cusum": 3.884,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": null
+    },
+    {
+      "week": 9,
+      "start_date": "2026-11-02",
+      "litres": 369.6,
+      "hours": 77.0,
+      "intensity": 4.8,
+      "rolling4": 4.678,
+      "cusum": 5.709,
+      "flagged": true,
+      "status": "ok",
+      "temp_c": null
+    },
+    {
+      "week": 10,
+      "start_date": "2026-11-09",
+      "litres": 375.8,
+      "hours": 77.0,
+      "intensity": 4.88,
+      "rolling4": 4.832,
+      "cusum": 7.907,
+      "flagged": true,
+      "status": "ok",
+      "temp_c": null
+    },
+    {
+      "week": 11,
+      "start_date": "2026-11-16",
+      "litres": 371.9,
+      "hours": 77.0,
+      "intensity": 4.83,
+      "rolling4": 4.843,
+      "cusum": 9.872,
+      "flagged": true,
+      "status": "ok",
+      "temp_c": null
+    },
+    {
+      "week": 12,
+      "start_date": "2026-11-23",
+      "litres": 373.4,
+      "hours": 77.0,
+      "intensity": 4.85,
+      "rolling4": 4.84,
+      "cusum": 11.93,
+      "flagged": true,
+      "status": "ok",
+      "temp_c": null
+    }
+  ],
+  "flags": [
+    {
+      "start_week": 7,
+      "detected_week": 9,
+      "litres": 247.2,
+      "naira": 432548,
+      "co2_kg": 662.4,
+      "load_check": {
+        "temp_anomaly_c": null,
+        "equipment_changes": [],
+        "explained_by_load": false
+      },
+      "causes": [
+        "higher business load or seasonal heat",
+        "fuel siphoned or short-delivered",
+        "inflated receipts",
+        "a fuel leak",
+        "a worn or badly serviced engine",
+        "adulterated diesel",
+        "extra loads connected",
+        "hour-meter problems"
+      ],
+      "purchase_ids": [
+        "sm-p016",
+        "sm-p014",
+        "sm-p015",
+        "sm-p017",
+        "sm-p018",
+        "sm-p019",
+        "sm-p020",
+        "sm-p021",
+        "sm-p022",
+        "sm-p023",
+        "sm-p024",
+        "sm-p025",
+        "sm-p026",
+        "sm-p027",
+        "sm-p028",
+        "sm-p029"
+      ]
+    }
+  ],
+  "totals": {
+    "litres_bought": 4220.0,
+    "naira_spent": 7379300,
+    "weeks": 12
+  },
+  "price_per_litre": 1750.0
+}
