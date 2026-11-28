@@ -1,0 +1,16 @@
+# private planning docs and Claude Code config
+docs-private/
+CLAUDE.md
+.claude/
+# python / env
+.venv/
+__pycache__/
+.env
+# private planning docs and Claude Code config
+docs-private/
+CLAUDE.md
+.claude/
+# python / env
+.venv/
+__pycache__/
+.env
