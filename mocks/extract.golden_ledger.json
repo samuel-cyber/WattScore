@@ -1,0 +1,63 @@
+{
+  "drafts": [
+    {
+      "id": "draft-085b63f7-1",
+      "date": "2026-11-20",
+      "litres": 95.0,
+      "unit_price": 1750,
+      "amount_paid": 166250,
+      "bank_amount": null,
+      "source": "ledger",
+      "confidence": 0.88,
+      "confirmed": false,
+      "check": {
+        "hard_flag": false,
+        "hard_gap_pct": null,
+        "soft_warning": false,
+        "price_vs_median_pct": null,
+        "message": null
+      },
+      "image_url": null
+    },
+    {
+      "id": "draft-085b63f7-2",
+      "date": "2026-11-24",
+      "litres": 120.0,
+      "unit_price": 1760,
+      "amount_paid": 211200,
+      "bank_amount": null,
+      "source": "ledger",
+      "confidence": 0.85,
+      "confirmed": false,
+      "check": {
+        "hard_flag": false,
+        "hard_gap_pct": null,
+        "soft_warning": false,
+        "price_vs_median_pct": null,
+        "message": null
+      },
+      "image_url": null
+    },
+    {
+      "id": "draft-085b63f7-3",
+      "date": "2026-11-26",
+      "litres": 80.0,
+      "unit_price": 1750,
+      "amount_paid": 140000,
+      "bank_amount": null,
+      "source": "ledger",
+      "confidence": 0.62,
+      "confirmed": false,
+      "check": {
+        "hard_flag": false,
+        "hard_gap_pct": null,
+        "soft_warning": false,
+        "price_vs_median_pct": null,
+        "message": null
+      },
+      "image_url": null
+    }
+  ],
+  "cached": true,
+  "model": "golden-ground-truth"
+}

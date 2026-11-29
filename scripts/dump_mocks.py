@@ -25,6 +25,12 @@ from app.store import SCENARIOS, Store  # noqa: E402
 MOCKS = ROOT / "mocks"
 GENERATED_AT = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
 ENDPOINTS = ["chart", "purchases", "ladder", "financing", "certificate"]
+GOLDEN = ROOT / "backend" / "data" / "golden"
+GOLDEN_MOCKS = {
+    "receipt": "receipt_printed.png",
+    "bank_alert": "bank_alert.png",
+    "ledger": "ledger_handwritten.png",
+}
 
 
 def main_() -> None:
@@ -40,6 +46,15 @@ def main_() -> None:
     for sc in SCENARIOS:
         for ep in ENDPOINTS:
             files[f"{ep}.{sc}.json"] = get(f"/businesses/{sc}/{ep}")
+
+    for key, image in GOLDEN_MOCKS.items():
+        r = client.post(
+            "/extract",
+            data={"consent": "true"},
+            files={"file": (image, (GOLDEN / image).read_bytes(), "image/png")},
+        )
+        assert r.status_code == 200 and r.json()["cached"], (image, r.status_code, r.text)
+        files[f"extract.golden_{key}.json"] = r.json()
 
     MOCKS.mkdir(exist_ok=True)
     stale = {p.name for p in MOCKS.glob("*.json")} - set(files)

@@ -6,7 +6,9 @@ from pathlib import Path
 import pytest
 from pydantic import TypeAdapter
 
-from app.schemas import BusinessSummary, Certificate, ControlChart, Financing, Portfolio, Purchase, Rung
+from app.schemas import (
+    BusinessSummary, Certificate, ControlChart, ExtractResponse, Financing, Portfolio, Purchase, Rung,
+)
 
 MOCKS = Path(__file__).resolve().parents[2] / "mocks"
 
@@ -19,6 +21,7 @@ MODELS = {
     "financing": Financing,
     "certificate": Certificate,
     "portfolio": Portfolio,
+    "extract": ExtractResponse,
 }
 SCENARIOS = ["supermarket", "print_press", "cold_room"]
 
@@ -47,3 +50,8 @@ def test_demo_is_synthetic():
 @pytest.mark.parametrize("endpoint", ["chart", "purchases", "ladder", "financing", "certificate"])
 def test_every_scenario_has_every_mock(scenario, endpoint):
     assert (MOCKS / f"{endpoint}.{scenario}.json").exists()
+
+
+@pytest.mark.parametrize("key", ["receipt", "bank_alert", "ledger"])
+def test_golden_extract_mocks_exist(key):
+    assert (MOCKS / f"extract.golden_{key}.json").exists()
