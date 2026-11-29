@@ -1,0 +1,45 @@
+{
+ "model": "golden-ground-truth",
+ "raw_response": null,
+ "note": "The image's known content (synthetic golden image), not a model response. Run with --live to replace it with the model's reading.",
+ "output": {
+  "purchases": [
+   {
+    "date": "2026-11-20",
+    "vendor": null,
+    "fuel_type": "diesel",
+    "litres": 95.0,
+    "unit_price_naira": 1750.0,
+    "amount_paid_naira": 166250.0,
+    "payment_method": "cash",
+    "source": "ledger",
+    "confidence": 0.88,
+    "raw_text": "20/11 diesel 95L @1750 = 166,250 cash"
+   },
+   {
+    "date": "2026-11-24",
+    "vendor": null,
+    "fuel_type": "diesel",
+    "litres": 120.0,
+    "unit_price_naira": 1760.0,
+    "amount_paid_naira": 211200.0,
+    "payment_method": "cash",
+    "source": "ledger",
+    "confidence": 0.85,
+    "raw_text": "24/11 diesel 120L @1760 = 211,200 cash"
+   },
+   {
+    "date": "2026-11-26",
+    "vendor": null,
+    "fuel_type": "diesel",
+    "litres": 80.0,
+    "unit_price_naira": 1750.0,
+    "amount_paid_naira": 140000.0,
+    "payment_method": "pos",
+    "source": "ledger",
+    "confidence": 0.62,
+    "raw_text": "26/11 di[smudged]sel 80L @1750 = 140,000 POS"
+   }
+  ]
+ }
+}

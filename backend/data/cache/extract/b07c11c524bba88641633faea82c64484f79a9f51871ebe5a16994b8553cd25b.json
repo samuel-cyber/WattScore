@@ -1,0 +1,21 @@
+{
+ "model": "golden-ground-truth",
+ "raw_response": null,
+ "note": "The image's known content (synthetic golden image), not a model response. Run with --live to replace it with the model's reading.",
+ "output": {
+  "purchases": [
+   {
+    "date": "2026-10-27",
+    "vendor": null,
+    "fuel_type": "diesel",
+    "litres": null,
+    "unit_price_naira": null,
+    "amount_paid_naira": 358750.0,
+    "payment_method": "transfer",
+    "source": "bank_alert",
+    "confidence": 0.98,
+    "raw_text": "SAMPLE BANK Debit Alert Acct: ******6789 Amt: NGN 358,750.00 DR Desc: TRF/AGO DIESEL/SAMPLE FILLING STN Date: 27-Oct-2026 10:47"
+   }
+  ]
+ }
+}

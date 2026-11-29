@@ -365,11 +365,6 @@ def test_extract_requires_consent(client):
     assert e.message == "Consent is required to read this record."
 
 
-def test_extract_is_not_available_yet(client):
-    err(client.post("/extract", data={"consent": "true"},
-                    files={"file": ("r.png", b"x", "image/png")}), 501, "extraction_failed")
-
-
 def test_cors_allows_localhost(client):
     r = client.get("/health", headers={"Origin": "http://localhost:3000"})
     assert r.headers["access-control-allow-origin"] == "http://localhost:3000"

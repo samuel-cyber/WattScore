@@ -8,13 +8,17 @@ from __future__ import annotations
 import os
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, File, Form, Query, UploadFile
+from fastapi import Depends, FastAPI, Query, Request
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import UploadFile as StarletteUploadFile
+from starlette.formparsers import MultiPartParser
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app import errors
 from app.errors import ApiError, insufficient_data, validation
+from app.extract import MAX_BYTES as MAX_UPLOAD_BYTES, Extractor
 from app.rounding import round_json
 from app.schemas import (
     BusinessSummary,
@@ -43,7 +47,7 @@ from engine.impact import portfolio as compute_portfolio
 from engine.inputs import BusinessInputs, CalibrationRun, GeneratorSpec
 from engine.pipeline import Analysis, LadderOverrides, certificate as build_certificate
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 DEFAULT_MIN_RATIO = 1.3
 DEFAULT_RATE = 24.0  # illustrative; the lender sets this
@@ -330,16 +334,34 @@ def portfolio() -> JSONResponse:
     return respond(Portfolio(**result))
 
 
-# --- Extraction (stub) -----------------------------------------------------------
+# --- Extraction ----------------------------------------------------------------
+
+# Keep uploads in memory: Starlette spools parts over 1 MB to a temp file by default.
+MultiPartParser.spool_max_size = MAX_UPLOAD_BYTES + 1024 * 1024
+extractor = Extractor()
+CONSENT_MESSAGE = "Consent is required to read this record."
 
 
-@app.post("/extract", response_model=ExtractResponse, responses={400: {"model": ErrorResponse}, 501: {"model": ErrorResponse}})
-def extract(
-    file: Annotated[UploadFile | None, File()] = None,
-    consent: Annotated[bool, Form()] = False,
-) -> JSONResponse:
-    if not consent:
-        raise ApiError(400, "validation", "Consent is required to read this record.", "consent")
-    raise ApiError(
-        501, "extraction_failed", "Reading receipts isn't available yet. Enter the purchase by hand."
-    )
+@app.post(
+    "/extract",
+    response_model=ExtractResponse,
+    responses={c: {"model": ErrorResponse} for c in (400, 413, 415, 422, 429, 502, 503)},
+)
+async def extract(request: Request) -> JSONResponse:
+    """multipart/form-data with `file` (jpg, png or pdf, 8 MB max) and `consent=true`."""
+    length = request.headers.get("content-length")
+    if length and length.isdigit() and int(length) > MAX_UPLOAD_BYTES + 64 * 1024:
+        raise ApiError(413, "validation", "Files must be 8 MB or smaller.", "file")
+    form = await request.form(max_files=1, max_fields=5)
+    try:
+        consent = str(form.get("consent", "")).strip().lower() in ("true", "1", "yes", "on")
+        if not consent:
+            raise ApiError(400, "validation", CONSENT_MESSAGE, "consent")
+        upload = form.get("file")
+        if not isinstance(upload, StarletteUploadFile):
+            raise validation("Choose a file to upload.", "file")
+        data = await upload.read(MAX_UPLOAD_BYTES + 1)
+    finally:
+        await form.close()
+    result = await run_in_threadpool(extractor.extract, data, store.today())
+    return respond(result)
