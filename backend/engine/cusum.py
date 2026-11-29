@@ -122,3 +122,31 @@ def extract_flags(
         )
         i = j + 1
     return flags
+
+
+def flag_window(flag: Flag, weeks: list[Week]) -> list[Week]:
+    """Ok weeks from flag.start_week to the last week of its flagged run."""
+    by_num = {w.week: w for w in weeks}
+    last = flag.detected_week
+    n = last + 1
+    while n in by_num and (by_num[n].flagged or by_num[n].status != "ok"):
+        if by_num[n].flagged:
+            last = n
+        n += 1
+    return [
+        by_num[n]
+        for n in range(flag.start_week, last + 1)
+        if n in by_num and by_num[n].status == "ok"
+    ]
+
+
+def active_flag(flags: list[Flag], weeks: list[Week]) -> Flag | None:
+    """The flag whose run includes the latest ok week, if any."""
+    ok = [w for w in weeks if w.status == "ok"]
+    if not flags or not ok or not ok[-1].flagged:
+        return None
+    latest = ok[-1].week
+    for f in reversed(flags):
+        if any(w.week == latest for w in flag_window(f, weeks)):
+            return f
+    return None
