@@ -23,7 +23,13 @@ def _round_number(key: str | None, x: float) -> int | float:
     k = key or ""
     if "naira" in k or k in NAIRA_KEYS:
         return int(round(x))
-    if "litres" in k or "co2" in k or k.endswith("_pct") or k in ONE_DP_KEYS:
+    if (
+        "litres" in k
+        or "co2" in k
+        or k.endswith("_pct")
+        or k.startswith("payback_months")
+        or k in ONE_DP_KEYS
+    ):
         return round(x, 1)
     return round(x, 3)
 

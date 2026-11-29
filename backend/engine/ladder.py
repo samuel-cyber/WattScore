@@ -14,6 +14,16 @@ HEADROOM_COOLING = 2.0
 HEADROOM_DEFAULT = 1.25
 PERFORMANCE_RATIO = 0.75
 KEY_ORDER = ["fuel_control", "right_size", "solar_daytime"]
+
+# Illustrative solar costs (naira per kWp installed). Replace with a real quote.
+SOLAR_COST_PER_KWP_DEFAULT = 1_400_000
+SOLAR_COST_PER_KWP_LOW = 600_000
+SOLAR_COST_PER_KWP_HIGH = 1_900_000
+SOLAR_COST_SOURCE = (
+    "MIMAH, Commercial Solar Installation Cost in Nigeria (2026), 10 kWp band: "
+    "N1.4m-N1.9m per kWp"
+)
+SOLAR_COST_LOW_SOURCE = "Mars Solar Group, Diesel vs Solar Cost in Nigeria 2026, N600k-N900k per kW"
 _EPS = 1e-9
 
 
@@ -173,12 +183,13 @@ def rung_solar_daytime(
     pr: float = PERFORMANCE_RATIO,
     cost_per_kwp: float | None = None,
     capex: float | None = None,
-    illustrative_cost: bool = False,
 ) -> Rung:
     """Saving = daytime generator hours displaced x baseline intensity x price.
 
     kWp = daytime kWh per day / (peak sun hours x performance ratio).
-    Capex = the quote if given, else kWp x cost_per_kwp if given, else null.
+    Capex, in order: the user's quote; kWp x the user's cost per kWp; else kWp x the
+    illustrative default of ₦1,400,000 per kWp (is_illustrative_cost = true).
+    detail carries a payback range at ₦600,000 and ₦1,900,000 per kWp.
     """
     day_hours_week = day_hours_per_day * days_per_week
     if hours_week is not None:
@@ -186,10 +197,24 @@ def rung_solar_daytime(
     l_week = day_hours_week * i0
     litres, naira, co2 = _monthly(l_week, price)
     kwp = load_kw * day_hours_per_day / (psh * pr) if psh else None
-    if capex is None and cost_per_kwp is not None and kwp is not None:
+
+    illustrative = False
+    cost_note: list[str] = []
+    if capex is not None:
+        cost_note.append("Cost from the quote you entered")
+    elif kwp is not None and cost_per_kwp is not None:
         capex = kwp * cost_per_kwp
+        cost_note.append(f"Cost at your {_naira(cost_per_kwp)} per kWp")
+    elif kwp is not None:
+        capex = kwp * SOLAR_COST_PER_KWP_DEFAULT
+        illustrative = True
+        cost_note += [
+            f"Illustrative cost at {_naira(SOLAR_COST_PER_KWP_DEFAULT)} per kWp, "
+            "replace with a real quote",
+            f"Source: {SOLAR_COST_SOURCE}",
+        ]
     else:
-        illustrative_cost = False
+        cost_note.append("Enter an installer quote")
 
     detail: dict[str, int | float | str] = {
         "daytime_hours_per_week": day_hours_week,
@@ -201,19 +226,24 @@ def rung_solar_daytime(
         detail["peak_sun_hours"] = psh
     if kwp is not None:
         detail["kwp"] = kwp
+        if naira > 0:
+            detail["payback_months_low"] = kwp * SOLAR_COST_PER_KWP_LOW / naira
+            detail["payback_months_high"] = kwp * SOLAR_COST_PER_KWP_HIGH / naira
+            cost_note.append(
+                f"Payback range at {_naira(SOLAR_COST_PER_KWP_LOW)} to "
+                f"{_naira(SOLAR_COST_PER_KWP_HIGH)} per kWp. Low end: {SOLAR_COST_LOW_SOURCE}; "
+                f"high end: {SOLAR_COST_SOURCE}"
+            )
+
     assumptions = [
         f"{day_hours_per_day:g} daytime generator hours a day, {days_per_week:g} days a week",
         f"Displaced fuel at the {i0:.2f} L/h baseline",
         f"Performance ratio {pr:g}",
+        f"{psh:.2f} peak sun hours a day (NASA POWER, 2025 annual mean)"
+        if psh is not None
+        else "System size waits for peak sun hours",
+        *cost_note,
     ]
-    if psh is not None:
-        assumptions.append(f"{psh:.2f} peak sun hours a day (NASA POWER, 2025 annual mean)")
-    else:
-        assumptions.append("System size waits for peak sun hours")
-    if capex is None:
-        assumptions.append("Enter an installer quote")
-    elif illustrative_cost:
-        assumptions.append("Illustrative cost, replace with a real quote")
     return Rung(
         rank=0,
         key="solar_daytime",
@@ -230,15 +260,20 @@ def rung_solar_daytime(
         payback_months=_payback(capex, naira),
         detail=detail,
         assumptions=assumptions,
-        is_illustrative_cost=illustrative_cost,
+        is_illustrative_cost=illustrative,
     )
 
 
 def build_ladder(rungs: list[Rung]) -> list[Rung]:
     """Rank by payback: capex 0 first, null payback last; ties keep the standard order."""
 
-    def sort_key(r: Rung) -> tuple[bool, float, int]:
-        return (r.payback_months is None, r.payback_months or 0.0, KEY_ORDER.index(r.key))
+    def sort_key(r: Rung) -> tuple[bool, bool, float, int]:
+        return (
+            r.capex_naira != 0,
+            r.payback_months is None,
+            r.payback_months or 0.0,
+            KEY_ORDER.index(r.key),
+        )
 
     ranked = sorted(rungs, key=sort_key)
     return [r.model_copy(update={"rank": i}) for i, r in enumerate(ranked, start=1)]

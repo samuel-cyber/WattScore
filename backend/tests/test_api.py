@@ -155,7 +155,8 @@ def test_ladder_cost_overrides(client):
 
 
 def test_financing_params(client):
-    base = ok(client.get("/businesses/cold_room/financing"), Financing)
+    base = ok(client.get("/businesses/cold_room/financing", params={"rung": "right_size"}),
+              Financing)
     f = ok(
         client.get("/businesses/cold_room/financing",
                    params={"min_ratio": 1.5, "rate": 30, "tenor": 36, "rung": "right_size", "quote": 2_000_000}),
@@ -165,7 +166,10 @@ def test_financing_params(client):
     assert f.chosen_rung == "right_size"
     assert f.max_affordable_payment == pytest.approx(f.projected_monthly_saving / 1.5, abs=1)
     assert f.coverage_ratio_at_quote is not None
-    assert base.coverage_ratio_at_quote is None
+    assert base.coverage_ratio_at_quote is None  # right-size has no cost and no quote yet
+    solar = ok(client.get("/businesses/cold_room/financing"), Financing)
+    assert solar.chosen_rung == "solar_daytime"  # first financeable rung by payback
+    assert solar.coverage_ratio_at_quote is not None  # its illustrative capex is the quote
 
 
 @pytest.mark.parametrize("params, field", [

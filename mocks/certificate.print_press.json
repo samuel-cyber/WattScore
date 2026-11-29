@@ -182,18 +182,19 @@
     "receipted_cash": 326428,
     "physics_cap_monthly": 1978637,
     "capped": false,
-    "chosen_rung": "right_size",
-    "projected_monthly_saving": 53346,
+    "chosen_rung": "solar_daytime",
+    "projected_monthly_saving": 1206338,
     "min_coverage_ratio": 1.3,
     "annual_rate_pct": 24.0,
     "tenor_months": 24,
-    "max_affordable_payment": 41035,
-    "max_principal": 776134,
-    "coverage_ratio_at_quote": null,
+    "max_affordable_payment": 927952,
+    "max_principal": 17551221,
+    "coverage_ratio_at_quote": 0.684,
     "readiness": "ready",
     "reasons": [
       "12 weeks of records with no unexplained drift give a measured baseline.",
-      "The chosen fix saves about ₦53,346 a month, which can carry a payment of up to ₦41,035.",
+      "The chosen fix saves about ₦1,206,338 a month, which can carry a payment of up to ₦927,952.",
+      "At this quote the saving covers the payment 0.68 times, below the lender's minimum of 1.3.",
       "Illustrative lender terms; the lender sets these"
     ]
   },
@@ -216,6 +217,37 @@
     },
     {
       "rank": 2,
+      "key": "solar_daytime",
+      "name": "Solar for daytime load",
+      "summary": "About 23.8 kWp of solar to cover daytime load, so the generator runs only outside sun hours.",
+      "capex_naira": 33337522,
+      "naira_per_month": 1206338,
+      "litres_per_month": 689.3,
+      "co2_kg_per_month": 1847.4,
+      "payback_months": 27.6,
+      "detail": {
+        "daytime_hours_per_week": 53.3,
+        "daytime_load_kw": 9.0,
+        "baseline_lph": 2.985,
+        "performance_ratio": 0.75,
+        "peak_sun_hours": 4.535,
+        "kwp": 23.8,
+        "payback_months_low": 11.8,
+        "payback_months_high": 37.5
+      },
+      "assumptions": [
+        "9 daytime generator hours a day, 6 days a week",
+        "Displaced fuel at the 2.98 L/h baseline",
+        "Performance ratio 0.75",
+        "4.54 peak sun hours a day (NASA POWER, 2025 annual mean)",
+        "Illustrative cost at ₦1,400,000 per kWp, replace with a real quote",
+        "Source: MIMAH, Commercial Solar Installation Cost in Nigeria (2026), 10 kWp band: N1.4m-N1.9m per kWp",
+        "Payback range at ₦600,000 to ₦1,900,000 per kWp. Low end: Mars Solar Group, Diesel vs Solar Cost in Nigeria 2026, N600k-N900k per kW; high end: MIMAH, Commercial Solar Installation Cost in Nigeria (2026), 10 kWp band: N1.4m-N1.9m per kWp"
+      ],
+      "is_illustrative_cost": true
+    },
+    {
+      "rank": 3,
       "key": "right_size",
       "name": "Right-size the generator",
       "summary": "Swap the 20 kVA generator for a 15 kVA one sized to the measured load.",
@@ -240,33 +272,6 @@
         "Enter a real quote for the smaller generator"
       ],
       "is_illustrative_cost": false
-    },
-    {
-      "rank": 3,
-      "key": "solar_daytime",
-      "name": "Solar for daytime load",
-      "summary": "About 23.8 kWp of solar to cover daytime load, so the generator runs only outside sun hours.",
-      "capex_naira": null,
-      "naira_per_month": 1206338,
-      "litres_per_month": 689.3,
-      "co2_kg_per_month": 1847.4,
-      "payback_months": null,
-      "detail": {
-        "daytime_hours_per_week": 53.3,
-        "daytime_load_kw": 9.0,
-        "baseline_lph": 2.985,
-        "performance_ratio": 0.75,
-        "peak_sun_hours": 4.535,
-        "kwp": 23.8
-      },
-      "assumptions": [
-        "9 daytime generator hours a day, 6 days a week",
-        "Displaced fuel at the 2.98 L/h baseline",
-        "Performance ratio 0.75",
-        "4.54 peak sun hours a day (NASA POWER, 2025 annual mean)",
-        "Enter an installer quote"
-      ],
-      "is_illustrative_cost": false
     }
   ],
   "method_notes": [
@@ -281,5 +286,5 @@
     "Synthetic demo data: the business and its records are invented."
   ],
   "generated_at": "2026-11-29T12:00:00Z",
-  "certificate_id": "WS-20261129-F599A746"
+  "certificate_id": "WS-20261129-FD0A03D9"
 }
