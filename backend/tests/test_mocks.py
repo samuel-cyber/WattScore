@@ -55,3 +55,14 @@ def test_every_scenario_has_every_mock(scenario, endpoint):
 @pytest.mark.parametrize("key", ["receipt", "bank_alert", "ledger"])
 def test_golden_extract_mocks_exist(key):
     assert (MOCKS / f"extract.golden_{key}.json").exists()
+
+
+def test_frontend_bundles_the_same_mocks():
+    """frontend/public/mocks is the offline fallback; scripts/dump_mocks.py writes both."""
+    bundled = MOCKS.parent / "frontend" / "public" / "mocks"
+    if not bundled.exists():
+        pytest.skip("no frontend checkout")
+    ours = {p.name: p.read_bytes() for p in MOCKS.glob("*.json")}
+    theirs = {p.name: p.read_bytes() for p in bundled.glob("*.json")}
+    assert sorted(theirs) == sorted(ours)
+    assert [n for n in ours if ours[n] != theirs[n]] == []

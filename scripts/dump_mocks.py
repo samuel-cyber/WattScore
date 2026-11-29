@@ -23,6 +23,7 @@ import app.main as main  # noqa: E402
 from app.store import SCENARIOS, Store  # noqa: E402
 
 MOCKS = ROOT / "mocks"
+FRONTEND_MOCKS = ROOT / "frontend" / "public" / "mocks"
 GENERATED_AT = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
 ENDPOINTS = ["chart", "purchases", "ladder", "financing", "certificate"]
 GOLDEN = ROOT / "backend" / "data" / "golden"
@@ -56,14 +57,17 @@ def main_() -> None:
         assert r.status_code == 200 and r.json()["cached"], (image, r.status_code, r.text)
         files[f"extract.golden_{key}.json"] = r.json()
 
-    MOCKS.mkdir(exist_ok=True)
-    stale = {p.name for p in MOCKS.glob("*.json")} - set(files)
-    for name in stale:
-        (MOCKS / name).unlink()
-    for name, data in files.items():
-        text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-        (MOCKS / name).write_text(text, encoding="utf-8")
-    print(f"wrote {len(files)} mocks" + (f", removed {sorted(stale)}" if stale else ""))
+    stale: set[str] = set()
+    for folder in (MOCKS, FRONTEND_MOCKS):  # the frontend bundles a copy as its offline fallback
+        folder.mkdir(parents=True, exist_ok=True)
+        old = {p.name for p in folder.glob("*.json")} - set(files)
+        stale |= old
+        for name in old:
+            (folder / name).unlink()
+        for name, data in files.items():
+            text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+            (folder / name).write_text(text, encoding="utf-8")
+    print(f"wrote {len(files)} mocks to mocks/ and frontend/public/mocks/" + (f", removed {sorted(stale)}" if stale else ""))
 
     flag = files["chart.supermarket.json"]["flags"][0]  # type: ignore[index]
     print(
