@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from app import cors, errors
+from app import cors, errors, localenv
 from app.errors import ApiError, insufficient_data, validation
 from app.extract import MAX_BYTES as MAX_UPLOAD_BYTES, Extractor
 from app.rounding import round_json
@@ -46,6 +46,8 @@ from engine.fuel_curve import build_generator
 from engine.impact import portfolio as compute_portfolio
 from engine.inputs import BusinessInputs, CalibrationRun, GeneratorSpec
 from engine.pipeline import Analysis, LadderOverrides, certificate as build_certificate
+
+localenv.load()  # backend/.env on developer machines; a no-op on Render
 
 VERSION = "0.3.0"
 

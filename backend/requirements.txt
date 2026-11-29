@@ -8,3 +8,5 @@ python-multipart>=0.0.9,<1
 pypdfium2>=4,<6
 pytest>=8,<10
 anthropic>=2,<3
+openai>=3,<4
+python-dotenv>=1,<2

@@ -1,6 +1,10 @@
 """Shared fixtures: the supermarket scenario inputs."""
 
+import os
 from datetime import date, timedelta
+
+# Never load backend/.env in tests: a real key must not reach them, and no test calls a model.
+os.environ["WATTSCORE_SKIP_DOTENV"] = "1"
 
 import pytest
 

@@ -10,9 +10,13 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
+      - key: LLM_PROVIDER
+        value: aimlapi
+      - key: LLM_BASE_URL
+        value: https://api.aimlapi.com/v1
       - key: LLM_MODEL
-        value: claude-sonnet-5-5
-      - key: LLM_API_KEY
+        value: anthropic/claude-haiku-5-5
+      - key: LLM_API_KEY  # secret: set in the Render dashboard only
         sync: false
       - key: ALLOWED_ORIGINS
         sync: false

@@ -2,8 +2,10 @@
 
 Default: writes each image's known content (we drew the images, so this is ground
 truth), labelled as such, so the demo never depends on a live model call.
---live: calls the vision model on each image instead (needs LLM_API_KEY), saves its
-masked response, and prints any difference from the ground truth.
+--live: calls the vision model on each image instead (LLM_PROVIDER / LLM_MODEL /
+LLM_API_KEY, read from backend/.env if present; one call per image, at most one retry),
+saves its masked reading as-is, and prints every field that differs from the ground truth.
+A wrong reading is reported, never replaced with the ground truth.
 
 Run from the repo root:  python scripts/cache_golden_extractions.py [--live]
 """
@@ -18,15 +20,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
+from app import localenv  # noqa: E402
 from app.extract import (  # noqa: E402
     CACHE_DIR,
-    MODEL,
     ExtractionOutput,
     extract_with_retry,
     mask_accounts,
     masked,
+    model_name,
+    provider,
     sniff,
 )
+
+# Values that must match the image. vendor, confidence and raw_text are shown, not judged.
+CHECKED = ["date", "fuel_type", "litres", "unit_price_naira", "amount_paid_naira",
+           "payment_method", "source"]
+SHOWN = ["vendor", "confidence"]
 
 GOLDEN = ROOT / "backend" / "data" / "golden"
 GROUND_TRUTH_MODEL = "golden-ground-truth"
@@ -63,8 +72,31 @@ GROUND_TRUTH: dict[str, dict] = {
 }
 
 
+def differences(name: str, got: ExtractionOutput, truth: ExtractionOutput) -> int:
+    """Print the model's reading against the ground truth; return the number of wrong values."""
+    g, t = got.model_dump(mode="json")["purchases"], truth.model_dump(mode="json")["purchases"]
+    wrong = 0
+    if len(g) != len(t):
+        print(f"  {name}: {len(g)} rows read, {len(t)} expected")
+        wrong += abs(len(g) - len(t))
+    for i, (gr, tr) in enumerate(zip(g, t), start=1):
+        for f in CHECKED:
+            mark = "ok   " if gr[f] == tr[f] else "WRONG"
+            wrong += gr[f] != tr[f]
+            print(f"  {name} row {i} {mark} {f:18s} read {gr[f]!r:24s} truth {tr[f]!r}")
+        for f in SHOWN:
+            print(f"  {name} row {i} info  {f:18s} read {gr[f]!r:24s} truth {tr[f]!r}")
+    for i, extra in enumerate(g[len(t):], start=len(t) + 1):
+        print(f"  {name} row {i} EXTRA {json.dumps(extra)}")
+    return wrong
+
+
 def main() -> None:
     live = "--live" in sys.argv
+    if live:
+        localenv.load()
+        print(f"live run: provider {provider()}, model {model_name()}")
+    total_wrong = 0
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     for name, truth in GROUND_TRUTH.items():
         data = (GOLDEN / name).read_bytes()
@@ -75,11 +107,9 @@ def main() -> None:
             assert media_type is not None
             output, raw = extract_with_retry(media_type, data, sha)
             output = masked(output)
-            entry = {"model": MODEL, "raw_response": mask_accounts(raw),
+            entry = {"model": model_name(), "raw_response": mask_accounts(raw),
                      "output": output.model_dump(mode="json")}
-            if output.model_dump() != expected.model_dump():
-                print(f"{name}: model output differs from ground truth:")
-                print(json.dumps(output.model_dump(mode="json"), indent=1))
+            total_wrong += differences(name, output, expected)
         else:
             entry = {
                 "model": GROUND_TRUTH_MODEL,
@@ -91,6 +121,9 @@ def main() -> None:
         path = CACHE_DIR / f"{sha}.json"
         path.write_text(json.dumps(entry, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{name:24s} sha256 {sha[:12]}…  {len(entry['output']['purchases'])} rows  ({entry['model']})")
+    if live:
+        print(f"{total_wrong} value(s) differ from the ground truth"
+              + ("; the model's reading was saved as-is, review it before committing." if total_wrong else "."))
 
 
 if __name__ == "__main__":

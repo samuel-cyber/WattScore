@@ -3,6 +3,10 @@
 Flow: size and type check -> sha256 cache lookup -> vision model with a JSON-schema
 output (one retry) -> Pydantic validation -> masking -> draft purchases with checks.
 
+Provider (LLM_PROVIDER): "aimlapi" (default) calls AI/ML API's OpenAI-compatible
+chat completions at LLM_BASE_URL with the openai SDK; "anthropic" calls the Claude API
+with the anthropic SDK. LLM_MODEL picks the model; LLM_API_KEY is required for both.
+
 Rules:
 - The model only reads; it never calculates. Every value is checked here.
 - Uploaded files stay in memory and are never written to disk. Only the synthetic
@@ -26,7 +30,11 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Literal
 
+import struct
+import zlib
+
 import anthropic
+import openai
 import pypdfium2 as pdfium
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -37,9 +45,19 @@ log = logging.getLogger("wattscore.extract")
 
 MAX_BYTES = 8 * 1024 * 1024
 CACHE_DIR = Path(__file__).resolve().parents[1] / "data" / "cache" / "extract"
-MODEL = os.environ.get("LLM_MODEL", "claude-sonnet-5-5")
+PROVIDERS = ("aimlapi", "anthropic")
+DEFAULT_PROVIDER = "aimlapi"
+DEFAULT_MODELS = {
+    # Cheapest vision model on our AI/ML API account that takes image_url and json_schema.
+    "aimlapi": "anthropic/claude-haiku-5-5",
+    "anthropic": "claude-sonnet-5-5",
+}
+DEFAULT_BASE_URL = "https://api.aimlapi.com/v1"
 TIMEOUT_S = 25.0
-MAX_TOKENS = 16000
+MAX_TOKENS = 16000  # anthropic path (adaptive thinking shares this budget)
+OPENAI_MAX_TOKENS = 4096  # aimlapi path: a page of purchases is far below this
+PDF_RENDER_SCALE = 2.0  # 144 dpi
+PDF_MAX_SIDE_PX = 2400
 REVIEW_CONFIDENCE = 0.7
 FLAGGED_CONFIDENCE = 0.6  # rows failing a check are capped below 0.7 so the UI highlights them
 ARITHMETIC_TOL = 0.02
@@ -179,6 +197,46 @@ def first_pdf_page(data: bytes) -> bytes:
     return buf.getvalue()
 
 
+def render_first_page_png(pdf: bytes) -> bytes:
+    """The PDF's first page as a PNG, rendered in memory (no Pillow needed)."""
+    page = pdfium.PdfDocument(pdf)[0]
+    w, h = page.get_size()
+    scale = min(PDF_RENDER_SCALE, PDF_MAX_SIDE_PX / max(w, h, 1))
+    bitmap = page.render(scale=scale, rev_byteorder=True)  # RGB(A) byte order
+    channels = bitmap.n_channels
+    color = {3: 2, 4: 6, 1: 0}[channels]
+    width, height, stride = bitmap.width, bitmap.height, bitmap.stride
+    buf = bytes(bitmap.buffer)
+    rows = b"".join(
+        b"\x00" + buf[y * stride: y * stride + width * channels] for y in range(height)
+    )
+
+    def chunk(tag: bytes, body: bytes) -> bytes:
+        return struct.pack(">I", len(body)) + tag + body + struct.pack(">I", zlib.crc32(tag + body))
+
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, color, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(rows, 6))
+        + chunk(b"IEND", b"")
+    )
+
+
+def provider() -> str:
+    return os.environ.get("LLM_PROVIDER", "").strip().lower() or DEFAULT_PROVIDER
+
+
+def model_name() -> str:
+    return os.environ.get("LLM_MODEL", "").strip() or DEFAULT_MODELS.get(provider(), "")
+
+
+def not_configured() -> ApiError:
+    return ApiError(
+        503, "extraction_failed",
+        "Reading receipts isn't set up on this server. Enter the purchase by hand.",
+    )
+
+
 def _content_block(media_type: str, data: bytes) -> dict[str, Any]:
     b64 = base64.standard_b64encode(data).decode("ascii")
     if media_type == "application/pdf":
@@ -186,31 +244,92 @@ def _content_block(media_type: str, data: bytes) -> dict[str, Any]:
     return {"type": "image", "source": {"type": "base64", "media_type": media_type, "data": b64}}
 
 
-_client: anthropic.Anthropic | None = None
+_client: Any = None  # anthropic.Anthropic or openai.OpenAI, built on first use
 
 
-def get_client() -> anthropic.Anthropic:
+def get_client() -> Any:
+    """The SDK client for LLM_PROVIDER. Retries are ours (one), never the SDK's."""
     global _client
     if _client is None:
-        key = os.environ.get("LLM_API_KEY")
-        if not key:
-            raise ApiError(
-                503, "extraction_failed",
-                "Reading receipts isn't set up on this server. Enter the purchase by hand.",
+        key = os.environ.get("LLM_API_KEY", "").strip()
+        name = provider()
+        if not key or name not in PROVIDERS:
+            if name not in PROVIDERS:
+                log.error("extract: unknown LLM_PROVIDER %r", name[:20])
+            raise not_configured()
+        if name == "aimlapi":
+            base_url = os.environ.get("LLM_BASE_URL", "").strip() or DEFAULT_BASE_URL
+            _client = openai.OpenAI(
+                api_key=key, base_url=base_url, timeout=TIMEOUT_S, max_retries=0
             )
-        # Retries are handled here (one retry, as specified), not by the SDK.
-        _client = anthropic.Anthropic(api_key=key, timeout=TIMEOUT_S, max_retries=0)
+        else:
+            _client = anthropic.Anthropic(api_key=key, timeout=TIMEOUT_S, max_retries=0)
     return _client
 
 
-def call_model(media_type: str, data: bytes) -> tuple[ExtractionOutput, str]:
-    """One model call. Returns the parsed output and the raw response text.
+def parse_output(text: str) -> ExtractionOutput:
+    """Validate the model's JSON. Tolerates a ```json fence around it."""
+    body = text.strip()
+    if body.startswith("```"):
+        body = body.split("\n", 1)[1] if "\n" in body else ""
+        body = body.rsplit("```", 1)[0]
+    try:
+        return ExtractionOutput.model_validate(json.loads(body))
+    except (json.JSONDecodeError, ValidationError) as e:
+        raise ModelOutputError(type(e).__name__) from None
 
-    The model rejects sampling parameters, so there is no temperature; the JSON schema
-    and the cache keep results stable.
+
+def call_model(media_type: str, data: bytes) -> tuple[ExtractionOutput, str]:
+    """One model call on the configured provider: the parsed output and the raw text."""
+    if provider() == "anthropic":
+        return call_anthropic(media_type, data)
+    return call_aimlapi(media_type, data)
+
+
+def call_aimlapi(media_type: str, data: bytes) -> tuple[ExtractionOutput, str]:
+    """AI/ML API (OpenAI-compatible chat completions) with a strict JSON schema.
+
+    The image goes as a base64 data URL. PDFs are rendered to a PNG of their first page,
+    because image_url only takes images. No temperature: the schema and the cache keep
+    results stable, and newer models reject sampling parameters.
+    """
+    if media_type == "application/pdf":
+        data, media_type = render_first_page_png(data), "image/png"
+    url = f"data:{media_type};base64,{base64.standard_b64encode(data).decode('ascii')}"
+    response = get_client().chat.completions.create(
+        model=model_name(),
+        max_tokens=OPENAI_MAX_TOKENS,
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": [
+                {"type": "image_url", "image_url": {"url": url}},
+                {"type": "text", "text": USER_PROMPT},
+            ]},
+        ],
+        response_format={
+            "type": "json_schema",
+            "json_schema": {"name": "fuel_purchases", "strict": True, "schema": OUTPUT_SCHEMA},
+        },
+    )
+    if not response.choices:
+        raise ModelOutputError("no choices")
+    choice = response.choices[0]
+    if choice.finish_reason in ("length", "content_filter"):
+        raise ModelOutputError(str(choice.finish_reason))
+    if getattr(choice.message, "refusal", None):
+        raise ModelOutputError("refusal")
+    text = choice.message.content
+    if not text:
+        raise ModelOutputError("no content")
+    return parse_output(text), text
+
+
+def call_anthropic(media_type: str, data: bytes) -> tuple[ExtractionOutput, str]:
+    """Claude API. The model rejects sampling parameters, so there is no temperature;
+    the JSON schema and the cache keep results stable.
     """
     response = get_client().beta.messages.create(
-        model=MODEL,
+        model=model_name(),
         max_tokens=MAX_TOKENS,
         system=SYSTEM_PROMPT,
         messages=[{
@@ -231,10 +350,20 @@ def call_model(media_type: str, data: bytes) -> tuple[ExtractionOutput, str]:
     text = next((b.text for b in response.content if b.type == "text"), None)
     if text is None:
         raise ModelOutputError("no text block")
-    try:
-        return ExtractionOutput.model_validate(json.loads(text)), text
-    except (json.JSONDecodeError, ValidationError) as e:
-        raise ModelOutputError(type(e).__name__) from None
+    return parse_output(text), text
+
+
+RATE_LIMITED = (anthropic.RateLimitError, openai.RateLimitError)
+NOT_RETRYABLE = (  # bad key, no access, bad request or unknown model: retrying won't help
+    anthropic.AuthenticationError, anthropic.PermissionDeniedError,
+    anthropic.BadRequestError, anthropic.NotFoundError,
+    openai.AuthenticationError, openai.PermissionDeniedError,
+    openai.BadRequestError, openai.NotFoundError, openai.UnprocessableEntityError,
+)
+RETRYABLE = (
+    anthropic.APIStatusError, anthropic.APIConnectionError,
+    openai.APIStatusError, openai.APIConnectionError, ModelOutputError,
+)
 
 
 def extract_with_retry(media_type: str, data: bytes, sha: str) -> tuple[ExtractionOutput, str]:
@@ -242,14 +371,14 @@ def extract_with_retry(media_type: str, data: bytes, sha: str) -> tuple[Extracti
     for attempt in (1, 2):
         try:
             return call_model(media_type, data)
-        except anthropic.RateLimitError:
+        except RATE_LIMITED:
             raise ApiError(
                 429, "rate_limited", "Too many receipts at once. Wait a minute and try again."
             ) from None
-        except (anthropic.AuthenticationError, anthropic.PermissionDeniedError, anthropic.BadRequestError) as e:
+        except NOT_RETRYABLE as e:
             log.error("extract sha=%s attempt=%d not retryable: %s", sha[:12], attempt, type(e).__name__)
             raise extraction_failed() from None
-        except (anthropic.APIStatusError, anthropic.APIConnectionError, ModelOutputError) as e:
+        except RETRYABLE as e:
             log.warning("extract sha=%s attempt=%d failed: %s", sha[:12], attempt, type(e).__name__)
     raise extraction_failed()
 
@@ -359,7 +488,7 @@ class Extractor:
             output, raw = extract_with_retry(media_type, payload, sha)
             output = masked(output)
             entry = {
-                "model": MODEL,
+                "model": model_name(),
                 "raw_response": mask_accounts(raw),
                 "output": output.model_dump(mode="json"),
             }
