@@ -296,7 +296,7 @@ def test_call_model_request_shape(monkeypatch):
     monkeypatch.setattr(ex, "_client", fake)
     out, raw = ex.call_model("image/png", PNG)
     assert out.purchases[0].litres == 100
-    assert sent["model"] == "claude-opus-5-5"
+    assert sent["model"] == "claude-sonnet-5-5"
     assert "temperature" not in sent
     assert sent["output_config"]["format"]["type"] == "json_schema"
     assert sent["output_config"]["format"]["schema"] == ex.OUTPUT_SCHEMA

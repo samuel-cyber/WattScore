@@ -37,7 +37,7 @@ log = logging.getLogger("wattscore.extract")
 
 MAX_BYTES = 8 * 1024 * 1024
 CACHE_DIR = Path(__file__).resolve().parents[1] / "data" / "cache" / "extract"
-MODEL = os.environ.get("LLM_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("LLM_MODEL", "claude-sonnet-5-5")
 TIMEOUT_S = 25.0
 MAX_TOKENS = 16000
 REVIEW_CONFIDENCE = 0.7
