@@ -1,8 +1,8 @@
 """Build the first mocks/ for the supermarket scenario from fixed inputs.
 
 Generator, calibration, price checks, weeks, CUSUM and flags come from backend/engine.
-The ladder and financing maths stays here until engine/ladder.py and engine/finance.py
-exist; then scripts/dump_mocks.py replaces this file. Rounding happens only here, at
+All maths, ladder and financing included, comes from the engine; this script only
+builds inputs and rounds outputs. scripts/dump_mocks.py replaces it once data/demo exists. Rounding happens only here, at
 the output boundary (litres 1 dp, naira whole numbers, other ratios 3 dp).
 
 Run from the repo root:  python scripts/make_initial_mocks.py
@@ -11,7 +11,6 @@ Run from the repo root:  python scripts/make_initial_mocks.py
 from __future__ import annotations
 
 import json
-import math
 import random
 import statistics
 import sys
@@ -33,9 +32,17 @@ from app.schemas import (  # noqa: E402
 from engine.calibration import compute_calibration  # noqa: E402
 from engine.constants import CO2_KG_PER_LITRE, WEEKS_PER_MONTH  # noqa: E402
 from engine.cusum import H, K, estimate_sigma, extract_flags, run_cusum  # noqa: E402
-from engine.fuel_curve import build_generator, fuel_rate  # noqa: E402
+from engine.fuel_curve import build_generator  # noqa: E402
 from engine.price_check import check_all, effective_litres  # noqa: E402
 from engine.weeks import week_index, with_rolling4  # noqa: E402
+from engine.finance import financing  # noqa: E402
+from engine.ladder import (  # noqa: E402
+    build_ladder,
+    rung_fuel_control,
+    rung_right_size,
+    rung_solar_daytime,
+)
+from app.rounding import round_json  # noqa: E402
 
 MOCKS = ROOT / "mocks"
 SEED = 42
@@ -53,8 +60,6 @@ CLEAN_WEEKS = 6
 PRICE = 1750.0
 SECTOR = "retail with cooling"
 
-KVA_SIZES = [10, 15, 20, 25, 30, 40, 50, 60, 80, 100]
-HEADROOM = 2.0  # retail with cooling
 DAY_HOURS_PER_DAY = 8
 DAYS_PER_WEEK = 7
 
@@ -333,139 +338,22 @@ chart = {
     "price_per_litre": PRICE,
 }
 
-# --- Ladder (moves to engine/ladder.py) --------------------------------------
+# --- Ladder and financing -------------------------------------------------------
 
 hours_week = statistics.mean(HOURS)
-
-# Rung 1: fuel control. Saving = unaccounted litres per week x price.
-fc_l_week = flag.litres / flag_weeks
-fc_l_month = fc_l_week * WEEKS_PER_MONTH
-fuel_control = {
-    "rank": 1,
-    "key": "fuel_control",
-    "name": "Weekly fuel-control routine",
-    "summary": "Log every delivery and the hour meter each week, and match receipts to bank alerts.",
-    "capex_naira": 0,
-    "naira_per_month": naira(fc_l_month * PRICE),
-    "litres_per_month": r1(fc_l_month),
-    "co2_kg_per_month": r1(fc_l_month * CO2_KG_PER_LITRE),
-    "payback_months": 0,
-    "detail": {
-        "excess_litres_per_week": r1(fc_l_week),
-        "flag_start_week": flag.start_week,
-        "flag_weeks": flag_weeks,
-    },
-    "assumptions": [
-        "Assumes the flagged excess stops once the routine starts",
-        f"Diesel at {fmt_naira(PRICE)} per litre",
-    ],
-    "is_illustrative_cost": False,
-}
-
-# Rung 2: right-size. Saving = (F_old - F_new at the same load) x hours x price.
-need_kva = load_kw * HEADROOM / PF
-to_kva = min(s for s in KVA_SIZES if s >= need_kva)
-assert to_kva == 30, to_kva
-to_gen = build_generator(to_kva, PF, "diesel", F0, F1)
-f_old = fuel_rate(load_kw, gen.rated_kw, F0, F1)
-f_new = fuel_rate(load_kw, to_gen.rated_kw, F0, F1)
-rs_l_week = (f_old - f_new) * hours_week
-rs_l_month = rs_l_week * WEEKS_PER_MONTH
-right_size = {
-    "rank": 2,
-    "key": "right_size",
-    "name": "Right-size the generator",
-    "summary": f"Swap the {KVA} kVA generator for a {to_kva} kVA one sized to the measured load.",
-    "capex_naira": None,
-    "naira_per_month": naira(rs_l_month * PRICE),
-    "litres_per_month": r1(rs_l_month),
-    "co2_kg_per_month": r1(rs_l_month * CO2_KG_PER_LITRE),
-    "payback_months": None,
-    "detail": {
-        "from_kva": KVA,
-        "to_kva": to_kva,
-        "load_kw": r1(load_kw),
-        "headroom": HEADROOM,
-        "lph_before": r3(f_old),
-        "lph_after": r3(f_new),
-        "litres_per_week": r1(rs_l_week),
-    },
-    "assumptions": [
-        f"Same {load_kw:.1f} kW average load as the calibration run",
-        f"Keeps {HEADROOM:.1f}x headroom for cooling start-up",
-        f"{hours_week:.0f} generator hours a week",
-        "Enter a real quote for the smaller generator",
-    ],
-    "is_illustrative_cost": False,
-}
-
-# Rung 3: solar for daytime load. Saving = daytime hours displaced x intensity x price.
-day_hours_week = DAY_HOURS_PER_DAY * DAYS_PER_WEEK
-so_l_week = day_hours_week * I0
-so_l_month = so_l_week * WEEKS_PER_MONTH
-solar = {
-    "rank": 3,
-    "key": "solar_daytime",
-    "name": "Solar for daytime load",
-    "summary": "Cover daytime load with solar so the generator runs only outside sun hours.",
-    "capex_naira": None,
-    "naira_per_month": naira(so_l_month * PRICE),
-    "litres_per_month": r1(so_l_month),
-    "co2_kg_per_month": r1(so_l_month * CO2_KG_PER_LITRE),
-    "payback_months": None,
-    "detail": {
-        "daytime_hours_per_week": day_hours_week,
-        "daytime_load_kw": r1(load_kw),
-        "baseline_lph": I0,
-    },
-    "assumptions": [
-        f"{DAY_HOURS_PER_DAY} daytime generator hours a day, {DAYS_PER_WEEK} days a week",
-        f"Displaced fuel at the {I0} L/h baseline",
-        "System size waits for NASA POWER peak sun hours",
-        "Enter a real quote per kWp",
-    ],
-    "is_illustrative_cost": False,
-}
-ladder = [fuel_control, right_size, solar]
-
-# --- Financing (moves to engine/finance.py) ----------------------------------
-
-monthly = WEEKS_PER_MONTH / N_WEEKS  # 12-week total -> monthly
-bank_total = sum(p["bank_amount"] for p in purchases if p["bank_amount"] is not None)
-cash_total = sum(p["amount_paid"] for p in purchases if p["bank_amount"] is None)
-bank_m, cash_m = bank_total * monthly, cash_total * monthly
-cap_m = gen.full_load_lph * hours_week * WEEKS_PER_MONTH * PRICE
-capped = bank_m + cash_m > cap_m
-verified_m = min(bank_m + cash_m, cap_m)
-saving = right_size["naira_per_month"]
-max_payment = saving / MIN_RATIO
-r = RATE_PCT / 100 / 12
-max_principal = max_payment * (1 - (1 + r) ** -TENOR) / r
-pmt_check = max_principal * r / (1 - (1 + r) ** -TENOR)
-assert math.isclose(pmt_check, max_payment)
-assert not capped
-
-financing = {
-    "verified_monthly_spend": naira(verified_m),
-    "bank_verified": naira(bank_m),
-    "receipted_cash": naira(cash_m),
-    "physics_cap_monthly": naira(cap_m),
-    "capped": capped,
-    "chosen_rung": "right_size",
-    "projected_monthly_saving": saving,
-    "min_coverage_ratio": MIN_RATIO,
-    "annual_rate_pct": RATE_PCT,
-    "tenor_months": TENOR,
-    "max_affordable_payment": naira(max_payment),
-    "max_principal": naira(max_principal),
-    "coverage_ratio_at_quote": None,
-    "readiness": "fix_waste_first",
-    "reasons": [
-        f"Fuel use has drifted above baseline since week {flag.start_week}, "
-        "and the load check does not explain it. Fix the waste before financing.",
-        "Illustrative lender terms; the lender sets these",
-    ],
-}
+ladder_models = build_ladder([
+    rung_fuel_control([flag], week_models, PRICE),
+    rung_right_size(gen, load_kw, hours_week, PRICE, SECTOR),
+    rung_solar_daytime(load_kw, DAY_HOURS_PER_DAY, None, I0, PRICE, DAYS_PER_WEEK, hours_week),
+])
+fin = financing(
+    gen, cal, week_models, [flag], ladder_models, checked, PRICE,
+    min_ratio=MIN_RATIO, rate=RATE_PCT, tenor=TENOR, rung="right_size",
+)
+assert not fin.capped
+assert fin.readiness == "fix_waste_first"
+ladder = [round_json(r.model_dump(mode="json")) for r in ladder_models]
+financing_out = round_json(fin.model_dump(mode="json"))
 
 # --- Validate and write -------------------------------------------------------
 
@@ -475,7 +363,7 @@ outputs = {
     "chart.supermarket.json": (chart, ControlChart, False),
     "purchases.supermarket.json": (purchases, Purchase, True),
     "ladder.supermarket.json": (ladder, Rung, True),
-    "financing.supermarket.json": (financing, Financing, False),
+    "financing.supermarket.json": (financing_out, Financing, False),
 }
 MOCKS.mkdir(exist_ok=True)
 for name, (data, model, many) in outputs.items():
