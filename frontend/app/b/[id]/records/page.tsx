@@ -44,7 +44,7 @@ function UploadDrop({ onDrafts }: { onDrafts: (d: Purchase[], failed?: string) =
       if (file.size > 8 * 1024 * 1024) return toast.error("Files must be 8 MB or smaller.");
       setBusy(file.name);
       try {
-        const r = await api.extract(file);
+        const r = await api.extract(file, consent);
         onDrafts(r.drafts);
       } catch (e) {
         onDrafts([blankDraft()], (e as ApiError).message);
@@ -103,7 +103,16 @@ function UploadDrop({ onDrafts }: { onDrafts: (d: Purchase[], failed?: string) =
             <p className="text-small text-ink-2">JPG, PNG or PDF, up to 8 MB{consent ? "" : " · tick the box above first"}</p>
           </>
         )}
-        <input ref={input} type="file" accept=".jpg,.jpeg,.png,.pdf" className="hidden" onChange={(e) => handle(e.target.files?.[0])} />
+        <input
+          ref={input}
+          type="file"
+          accept=".jpg,.jpeg,.png,.pdf"
+          className="hidden"
+          onChange={(e) => {
+            handle(e.target.files?.[0]);
+            e.target.value = ""; // so picking the same file again still uploads
+          }}
+        />
       </div>
       {!isLive && <p className="mt-2 text-small text-ink-2">Offline demo: any file returns a cached sample receipt.</p>}
     </section>
@@ -134,7 +143,7 @@ function ConfirmTable({
       <DialogContent className="max-w-4xl p-6">
         <DialogTitle className="text-h3">Check what we read</DialogTitle>
         {failed ? (
-          <p className="mt-1 text-small text-flag-ink">We couldn&apos;t read this one. Enter it by hand.</p>
+          <p className="mt-1 text-small text-flag-ink">{failed}</p>
         ) : (
           <p className="mt-1 text-small text-ink-2">Every cell is editable. Amber cells were hard to read: check this value.</p>
         )}
@@ -152,7 +161,7 @@ function ConfirmTable({
               </tr>
             </thead>
             <tbody>
-              {rows.map((p, i) => (
+              {rows.map((p, i) => [
                 <tr key={p.id}>
                   <td className="py-1 pr-2">
                     <input type="date" className={cell(false)} value={p.date} onChange={(e) => set(i, "date", e.target.value)} />
@@ -178,8 +187,15 @@ function ConfirmTable({
                     </td>
                   ))}
                   <td className="figure py-1 text-ink-2">{p.confidence != null ? `${Math.round(p.confidence * 100)}%` : "—"}</td>
-                </tr>
-              ))}
+                </tr>,
+                p.check.message && (
+                  <tr key={`${p.id}-note`}>
+                    <td colSpan={7} className="pb-2 text-[12px] text-flag-ink">
+                      {p.check.message}
+                    </td>
+                  </tr>
+                ),
+              ])}
             </tbody>
           </table>
         </div>

@@ -8,6 +8,16 @@ export const Plausibility = z.enum(["below", "inside", "above"]);
 export const Readiness = z.enum(["ready", "fix_waste_first", "not_enough_data"]);
 export const BusinessState = z.enum(["drift", "clean", "oversized", "new"]);
 export const RungKey = z.enum(["fuel_control", "right_size", "solar_daytime"]);
+export const FuelType = z.enum(["diesel", "petrol"]);
+export const PurchaseSource = z.enum(["receipt", "ledger", "bank_alert", "manual"]);
+export const ErrorCode = z.enum([
+  "not_found",
+  "validation",
+  "extraction_failed",
+  "insufficient_data",
+  "rate_limited",
+  "internal",
+]);
 
 export const BusinessSummary = z.object({
   id: z.string(),
@@ -24,7 +34,7 @@ export const Generator = z.object({
   kva: z.number(),
   rated_kw: z.number(),
   power_factor: z.number(),
-  fuel_type: z.enum(["diesel", "petrol"]),
+  fuel_type: FuelType,
   f0: z.number(),
   f1: z.number(),
   full_load_lph: z.number(),
@@ -49,7 +59,7 @@ export const Purchase = z.object({
   unit_price: z.number().nullable(),
   amount_paid: z.number().nullable(),
   bank_amount: z.number().nullable(),
-  source: z.enum(["receipt", "ledger", "bank_alert", "manual"]),
+  source: PurchaseSource,
   confidence: z.number().nullable(),
   confirmed: z.boolean(),
   check: z.object({
@@ -149,6 +159,22 @@ export const Certificate = z.object({
   certificate_id: z.string(),
 });
 
+// `field` is omitted (not null) when the error is not about one input.
+export const ErrorResponse = z.object({
+  error: z.object({ code: ErrorCode, message: z.string(), field: z.string().optional() }),
+});
+
+export const Health = z.object({ ok: z.literal(true), version: z.string() });
+
+export const ExtractResponse = z.object({ drafts: z.array(Purchase), cached: z.boolean(), model: z.string() });
+
+export const Portfolio = z.object({
+  businesses: z.array(BusinessSummary),
+  litres_identified: z.number(),
+  naira_identified: z.number(),
+  co2_kg_identified: z.number(),
+});
+
 export type BusinessSummary = z.infer<typeof BusinessSummary>;
 export type Generator = z.infer<typeof Generator>;
 export type Calibration = z.infer<typeof Calibration>;
@@ -162,3 +188,6 @@ export type Certificate = z.infer<typeof Certificate>;
 export type BusinessStateT = z.infer<typeof BusinessState>;
 export type ReadinessT = z.infer<typeof Readiness>;
 export type RungKeyT = z.infer<typeof RungKey>;
+export type ErrorCodeT = z.infer<typeof ErrorCode>;
+export type ExtractResponse = z.infer<typeof ExtractResponse>;
+export type Portfolio = z.infer<typeof Portfolio>;

@@ -100,7 +100,7 @@ function LadderRung({
           ) : null}
         </div>
 
-        {rung.capex_naira == null && OVERRIDE_PARAM[rung.key] && (
+        {(rung.capex_naira == null || rung.is_illustrative_cost) && OVERRIDE_PARAM[rung.key] && (
           <form
             className="mt-4 flex flex-wrap items-center gap-2"
             onSubmit={(e) => {
@@ -109,7 +109,7 @@ function LadderRung({
             }}
           >
             <label className="text-small font-medium" htmlFor={`q-${rung.key}`}>
-              Enter an installer quote (₦)
+              {rung.capex_naira == null ? "Enter an installer quote (₦)" : "Replace with a real quote (₦)"}
             </label>
             <input
               id={`q-${rung.key}`}

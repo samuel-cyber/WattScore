@@ -101,7 +101,7 @@ function WeekTooltip({ active, payload, chart }: { active?: boolean; payload?: {
         <WeekStatusPill status={w.status} flagged={w.flagged} />
       </div>
       <div className="mt-0.5 text-ink-2">
-        {shortDate(w.start_date)} – {shortDate(end.toISOString().slice(0, 10))}
+        {shortDate(w.start_date)} – {end.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
       </div>
       <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
         <dt className="text-ink-2">Intensity</dt>
