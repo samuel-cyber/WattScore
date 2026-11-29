@@ -190,7 +190,7 @@ def rung_right_size(
         "lph_after": f_new,
         "litres_per_week": l_week,
     }
-    if naira > 0:
+    if naira > 0 and illustrative:  # the market range only stands in for a missing quote
         detail["payback_months_low"] = GEN_PRICE_LOW * scale / naira
         detail["payback_months_high"] = GEN_PRICE_HIGH * scale / naira
         cost_notes.append(
@@ -268,7 +268,7 @@ def rung_solar_daytime(
         detail["peak_sun_hours"] = psh
     if kwp is not None:
         detail["kwp"] = kwp
-        if naira > 0:
+        if naira > 0 and illustrative:  # the market range only stands in for a missing cost
             detail["payback_months_low"] = kwp * SOLAR_COST_PER_KWP_LOW / naira
             detail["payback_months_high"] = kwp * SOLAR_COST_PER_KWP_HIGH / naira
             cost_note.append(

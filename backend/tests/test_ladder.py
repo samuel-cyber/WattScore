@@ -145,3 +145,13 @@ def test_right_size_quote_is_not_illustrative(gen40):
 def test_solar_states_its_default_tenor():
     rung = rung_solar_daytime(12.0, 10, 4.5, 4.86, 1750)
     assert any("Arnergy (TechCrunch, Apr 2025)" in a for a in rung.assumptions)
+
+
+def test_quotes_drop_the_illustrative_payback_range(gen40):
+    rs = rung_right_size(gen40, 11.883, 77, 1750, "retail with cooling", capex=5_000_000)
+    assert "payback_months_low" not in rs.detail and "payback_months_high" not in rs.detail
+    assert not any("Payback range" in a for a in rs.assumptions)
+    for kw in ({"capex": 30_000_000}, {"cost_per_kwp": 900_000}):
+        solar = rung_solar_daytime(12.0, 10, 4.5, 4.86, 1750, **kw)
+        assert not solar.is_illustrative_cost
+        assert "payback_months_low" not in solar.detail
