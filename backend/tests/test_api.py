@@ -387,3 +387,15 @@ def test_mocks_match_the_live_api(client, monkeypatch):
         for ep in ["chart", "purchases", "ladder", "financing", "certificate"]:
             live = client.get(f"/businesses/{sc}/{ep}").json()
             assert json.loads((mocks / f"{ep}.{sc}.json").read_text()) == live, (sc, ep)
+
+
+def test_unexpected_error_returns_internal_error_model(client, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("secret detail: /home/app/engine.py line 42")
+
+    monkeypatch.setattr(main.store, "analyse", boom)
+    r = client.get("/businesses/supermarket/chart", headers={"Origin": "http://localhost:3000"})
+    e = err(r, 500, "internal")
+    assert e.message == "Something went wrong on our side. Try again."
+    assert "secret" not in r.text and "Traceback" not in r.text
+    assert r.headers["access-control-allow-origin"] == "http://localhost:3000"

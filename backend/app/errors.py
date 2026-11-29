@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import logging
+import uuid
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -34,7 +37,24 @@ def error_response(status: int, detail: ErrorDetail) -> JSONResponse:
     return JSONResponse(status_code=status, content=body)
 
 
+log = logging.getLogger("wattscore")
+INTERNAL_MESSAGE = "Something went wrong on our side. Try again."
+
+
 def install(app: FastAPI) -> None:
+    """Register the error handlers. Call before adding CORS, so CORS wraps even a 500."""
+
+    @app.middleware("http")
+    async def _catch_all(request: Request, call_next):  # type: ignore[no-untyped-def]
+        try:
+            return await call_next(request)
+        except Exception:
+            # Full details stay in the server log, keyed by a request id; the client
+            # gets the error model and no stack trace.
+            request_id = uuid.uuid4().hex[:12]
+            log.exception("unhandled error request_id=%s path=%s", request_id, request.url.path)
+            return error_response(500, ErrorDetail(code="internal", message=INTERNAL_MESSAGE))
+
     @app.exception_handler(ApiError)
     async def _api(_: Request, exc: ApiError) -> JSONResponse:
         return error_response(exc.status, exc.detail)

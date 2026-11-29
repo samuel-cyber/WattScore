@@ -36,7 +36,7 @@ FuelType = Literal["diesel", "petrol"]
 PurchaseSource = Literal["receipt", "ledger", "bank_alert", "manual"]
 RungKey = Literal["fuel_control", "right_size", "solar_daytime"]
 ErrorCode = Literal[
-    "not_found", "validation", "extraction_failed", "insufficient_data", "rate_limited"
+    "not_found", "validation", "extraction_failed", "insufficient_data", "rate_limited", "internal"
 ]
 
 
