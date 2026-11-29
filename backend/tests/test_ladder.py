@@ -20,7 +20,8 @@ def test_cold_room_right_size_60_to_30_saves_133_l_per_week():
     assert rung.detail["to_kva"] == 30
     assert rung.detail["litres_per_week"] == pytest.approx(133, abs=0.5)
     assert rung.litres_per_month == pytest.approx(133.06 * 4.33, abs=1)
-    assert rung.capex_naira is None and rung.payback_months is None
+    assert rung.capex_naira == 6_500_000 and rung.is_illustrative_cost
+    assert 6 <= rung.payback_months <= 7
 
 
 def test_supermarket_right_size_40_to_30(gen40):
@@ -112,3 +113,35 @@ def test_zero_capex_ranks_first_even_without_saving(gen40, supermarket_weeks):
         rung_fuel_control([], weeks, 1750),
     ])
     assert [r.key for r in ladder] == ["fuel_control", "solar_daytime"]
+
+
+def test_right_size_default_cost_scales_by_kva_and_has_a_range():
+    gen = build_generator(20)
+    rung = rung_right_size(gen, 9.0, 54, 1750, "printing")  # 20 -> 15 kVA
+    assert rung.detail["to_kva"] == 15
+    assert rung.capex_naira == pytest.approx(3_250_000)
+    assert rung.is_illustrative_cost
+    assert rung.detail["payback_months_low"] == pytest.approx(2_750_000 / rung.naira_per_month)
+    assert rung.detail["payback_months_high"] == pytest.approx(4_250_000 / rung.naira_per_month)
+    text = " ".join(rung.assumptions)
+    assert "Titanium Power Solutions, Perkins 30kVA soundproof diesel generator listing, NGN 6,500,000" in text
+    assert "Scaled linearly by kVA from the 30 kVA price" in text
+    assert "Resale value of the old generator is not counted" in text
+    assert "Paykobo, Cummins 30 kVA listing" in text and "Zit Nigeria, Perkins UK 30kVA listing" in text
+
+
+def test_right_size_30_kva_is_not_scaled(gen40):
+    rung = rung_right_size(gen40, 11.883, 77, 1750, "retail with cooling")
+    assert rung.capex_naira == 6_500_000
+    assert not any("Scaled linearly" in a for a in rung.assumptions)
+
+
+def test_right_size_quote_is_not_illustrative(gen40):
+    rung = rung_right_size(gen40, 11.883, 77, 1750, "retail with cooling", capex=5_000_000)
+    assert rung.capex_naira == 5_000_000 and not rung.is_illustrative_cost
+    assert "Resale value of the old generator is not counted" in rung.assumptions
+
+
+def test_solar_states_its_default_tenor():
+    rung = rung_solar_daytime(12.0, 10, 4.5, 4.86, 1750)
+    assert any("Arnergy (TechCrunch, Apr 2025)" in a for a in rung.assumptions)

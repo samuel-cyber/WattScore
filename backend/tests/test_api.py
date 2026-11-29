@@ -20,6 +20,7 @@ from app.schemas import (
     Rung,
 )
 from app.store import Store
+from engine.finance import annuity_payment
 
 SCENARIOS = ["supermarket", "print_press", "cold_room"]
 NOW = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
@@ -155,8 +156,6 @@ def test_ladder_cost_overrides(client):
 
 
 def test_financing_params(client):
-    base = ok(client.get("/businesses/cold_room/financing", params={"rung": "right_size"}),
-              Financing)
     f = ok(
         client.get("/businesses/cold_room/financing",
                    params={"min_ratio": 1.5, "rate": 30, "tenor": 36, "rung": "right_size", "quote": 2_000_000}),
@@ -165,11 +164,37 @@ def test_financing_params(client):
     assert (f.min_coverage_ratio, f.annual_rate_pct, f.tenor_months) == (1.5, 30, 36)
     assert f.chosen_rung == "right_size"
     assert f.max_affordable_payment == pytest.approx(f.projected_monthly_saving / 1.5, abs=1)
-    assert f.coverage_ratio_at_quote is not None
-    assert base.coverage_ratio_at_quote is None  # right-size has no cost and no quote yet
-    solar = ok(client.get("/businesses/cold_room/financing"), Financing)
-    assert solar.chosen_rung == "solar_daytime"  # first financeable rung by payback
-    assert solar.coverage_ratio_at_quote is not None  # its illustrative capex is the quote
+    assert f.coverage_ratio_at_quote == pytest.approx(
+        f.projected_monthly_saving / annuity_payment(2_000_000, 30, 36), abs=0.01)
+    solar = ok(client.get("/businesses/cold_room/financing", params={"rung": "solar_daytime"}), Financing)
+    assert solar.tenor_months == 60
+
+
+def test_cold_room_finances_right_size(client):
+    ladder = ok(client.get("/businesses/cold_room/ladder"), list[Rung])
+    rs = next(r for r in ladder if r.key == "right_size")
+    assert 6 <= rs.payback_months <= 7 and rs.is_illustrative_cost
+    assert [r.key for r in ladder] == ["fuel_control", "right_size", "solar_daytime"]
+    f = ok(client.get("/businesses/cold_room/financing"), Financing)
+    assert f.chosen_rung == "right_size"
+    assert f.tenor_months == 24 and f.annual_rate_pct == 24
+    assert f.coverage_ratio_at_quote >= 2
+    assert f.readiness == "ready"
+
+
+def test_supermarket_ranks_solar_above_right_size(client):
+    ladder = ok(client.get("/businesses/supermarket/ladder"), list[Rung])
+    by_key = {r.key: r for r in ladder}
+    assert by_key["solar_daytime"].payback_months < by_key["right_size"].payback_months
+    assert by_key["solar_daytime"].rank < by_key["right_size"].rank
+    f = ok(client.get("/businesses/supermarket/financing"), Financing)
+    assert f.readiness == "fix_waste_first"  # readiness rules unchanged
+
+
+def test_best_rung_below_minimum_says_what_would_qualify(client):
+    f = ok(client.get("/businesses/print_press/financing"), Financing)
+    assert f.coverage_ratio_at_quote < f.min_coverage_ratio
+    assert any("It would qualify with" in r for r in f.reasons)
 
 
 @pytest.mark.parametrize("params, field", [

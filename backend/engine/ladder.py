@@ -24,6 +24,26 @@ SOLAR_COST_SOURCE = (
     "N1.4m-N1.9m per kWp"
 )
 SOLAR_COST_LOW_SOURCE = "Mars Solar Group, Diesel vs Solar Cost in Nigeria 2026, N600k-N900k per kW"
+
+# Illustrative generator prices for a 30 kVA set; other sizes scale linearly by kVA.
+GEN_PRICE_KVA = 30
+GEN_PRICE_DEFAULT = 6_500_000
+GEN_PRICE_LOW = 5_500_000
+GEN_PRICE_HIGH = 8_500_000
+GEN_PRICE_SOURCE = (
+    "Titanium Power Solutions, Perkins 30kVA soundproof diesel generator listing, NGN 6,500,000"
+)
+GEN_PRICE_LOW_SOURCE = "Paykobo, Cummins 30 kVA listing"
+GEN_PRICE_HIGH_SOURCE = "Zit Nigeria, Perkins UK 30kVA listing"
+
+# Default loan tenors by rung (months). Illustrative; the lender sets these.
+DEFAULT_TENOR_MONTHS = {"right_size": 24, "solar_daytime": 60}
+FALLBACK_TENOR_MONTHS = 24
+SOLAR_TENOR_SOURCE = "Lease-to-own solar in Nigeria runs 5-10 years, e.g. Arnergy (TechCrunch, Apr 2025)"
+
+
+def default_tenor(key: str) -> int:
+    return DEFAULT_TENOR_MONTHS.get(key, FALLBACK_TENOR_MONTHS)
 _EPS = 1e-9
 
 
@@ -116,6 +136,7 @@ def rung_right_size(
     """Saving = (F_old - F_new at the same load) x hours x price.
 
     Headroom is 2.0 for sectors with cooling (compressor start-up), else 1.25.
+    Capex is the quote if given, else an illustrative ₦6.5M for 30 kVA scaled by kVA.
     """
     headroom = headroom_for(sector)
     to_kva = right_size_kva(load_kw, gen.power_factor, headroom)
@@ -143,11 +164,40 @@ def rung_right_size(
     f_new = fuel_rate(load_kw, rated_kw(to_kva, gen.power_factor), gen.f0, gen.f1)
     l_week = (f_old - f_new) * hours_week
     litres, naira, co2 = _monthly(l_week, price)
-    quote_note = (
-        "Cost from the quote you entered"
-        if capex is not None
-        else "Enter a real quote for the smaller generator"
-    )
+
+    scale = to_kva / GEN_PRICE_KVA
+    illustrative = capex is None
+    if capex is not None:
+        cost_notes = ["Cost from the quote you entered"]
+    else:
+        capex = GEN_PRICE_DEFAULT * scale
+        cost_notes = [
+            f"Illustrative cost {_naira(capex)} for a {to_kva} kVA set, replace with a real quote",
+            f"Source: {GEN_PRICE_SOURCE}",
+        ]
+        if to_kva != GEN_PRICE_KVA:
+            cost_notes.append(
+                f"Scaled linearly by kVA from the {GEN_PRICE_KVA} kVA price ({_naira(GEN_PRICE_DEFAULT)})"
+            )
+    cost_notes.append("Resale value of the old generator is not counted")
+
+    detail: dict[str, int | float | str] = {
+        "from_kva": gen.kva,
+        "to_kva": to_kva,
+        "load_kw": load_kw,
+        "headroom": headroom,
+        "lph_before": f_old,
+        "lph_after": f_new,
+        "litres_per_week": l_week,
+    }
+    if naira > 0:
+        detail["payback_months_low"] = GEN_PRICE_LOW * scale / naira
+        detail["payback_months_high"] = GEN_PRICE_HIGH * scale / naira
+        cost_notes.append(
+            f"Payback range at {_naira(GEN_PRICE_LOW * scale)} ({GEN_PRICE_LOW_SOURCE}) to "
+            f"{_naira(GEN_PRICE_HIGH * scale)} ({GEN_PRICE_HIGH_SOURCE})"
+            + (", scaled by kVA" if to_kva != GEN_PRICE_KVA else "")
+        )
     return Rung(
         rank=0,
         key="right_size",
@@ -158,17 +208,9 @@ def rung_right_size(
         litres_per_month=litres,
         co2_kg_per_month=co2,
         payback_months=_payback(capex, naira),
-        detail={
-            "from_kva": gen.kva,
-            "to_kva": to_kva,
-            "load_kw": load_kw,
-            "headroom": headroom,
-            "lph_before": f_old,
-            "lph_after": f_new,
-            "litres_per_week": l_week,
-        },
-        assumptions=[*base_assumptions, quote_note],
-        is_illustrative_cost=False,
+        detail=detail,
+        assumptions=[*base_assumptions, *cost_notes],
+        is_illustrative_cost=illustrative,
     )
 
 
@@ -243,6 +285,7 @@ def rung_solar_daytime(
         if psh is not None
         else "System size waits for peak sun hours",
         *cost_note,
+        f"Financed over {default_tenor('solar_daytime')} months by default: {SOLAR_TENOR_SOURCE}",
     ]
     return Rung(
         rank=0,

@@ -4,19 +4,18 @@
   "receipted_cash": 2051139,
   "physics_cap_monthly": 18698118,
   "capped": false,
-  "chosen_rung": "solar_daytime",
-  "projected_monthly_saving": 2577866,
+  "chosen_rung": "right_size",
+  "projected_monthly_saving": 1008232,
   "min_coverage_ratio": 1.3,
   "annual_rate_pct": 24.0,
   "tenor_months": 24,
-  "max_affordable_payment": 1982973,
-  "max_principal": 37505813,
-  "coverage_ratio_at_quote": 0.987,
+  "max_affordable_payment": 775563,
+  "max_principal": 14668940,
+  "coverage_ratio_at_quote": 2.934,
   "readiness": "ready",
   "reasons": [
     "12 weeks of records with no unexplained drift give a measured baseline.",
-    "The chosen fix saves about ₦2,577,866 a month, which can carry a payment of up to ₦1,982,973.",
-    "At this quote the saving covers the payment 0.99 times, below the lender's minimum of 1.3.",
+    "The chosen fix saves about ₦1,008,232 a month, which can carry a payment of up to ₦775,563.",
     "Illustrative lender terms; the lender sets these"
   ]
 }

@@ -51,7 +51,6 @@ VERSION = "0.3.0"
 
 DEFAULT_MIN_RATIO = 1.3
 DEFAULT_RATE = 24.0  # illustrative; the lender sets this
-DEFAULT_TENOR = 24  # illustrative; the lender sets this
 
 app = FastAPI(title="WattScore API", version=VERSION)
 errors.install(app)
@@ -289,11 +288,12 @@ def ladder(
 
 
 class LenderTerms(BaseModel):
-    """Lender inputs. Defaults are illustrative; the lender sets these."""
+    """Lender inputs. Defaults are illustrative; the lender sets these. A missing tenor
+    means the chosen rung's default (solar 60 months, right-size 24)."""
 
     min_ratio: float
     rate: float
-    tenor: int
+    tenor: int | None
     rung: RungKey | None
     quote: float | None
 
@@ -301,7 +301,7 @@ class LenderTerms(BaseModel):
 def lender_terms(
     min_ratio: Annotated[float, Query(gt=0, le=10)] = DEFAULT_MIN_RATIO,
     rate: Annotated[float, Query(ge=0, le=100)] = DEFAULT_RATE,
-    tenor: Annotated[int, Query(ge=1, le=360)] = DEFAULT_TENOR,
+    tenor: Annotated[int | None, Query(ge=1, le=360)] = None,
     rung: RungKey | None = None,
     quote: Annotated[float | None, Query(gt=0)] = None,
 ) -> LenderTerms:

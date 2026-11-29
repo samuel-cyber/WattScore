@@ -8,14 +8,14 @@
   "projected_monthly_saving": 1824662,
   "min_coverage_ratio": 1.3,
   "annual_rate_pct": 24.0,
-  "tenor_months": 24,
+  "tenor_months": 60,
   "max_affordable_payment": 1403586,
-  "max_principal": 26547324,
-  "coverage_ratio_at_quote": 0.882,
+  "max_principal": 48789899,
+  "coverage_ratio_at_quote": 1.621,
   "readiness": "fix_waste_first",
   "reasons": [
     "Fuel use has drifted above baseline since week 7, and the load check does not explain it. Fix the waste before financing.",
-    "At this quote the saving covers the payment 0.88 times, below the lender's minimum of 1.3.",
+    "60-month tenor: Lease-to-own solar in Nigeria runs 5-10 years, e.g. Arnergy (TechCrunch, Apr 2025)",
     "Illustrative lender terms; the lender sets these"
   ]
 }
