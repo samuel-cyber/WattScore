@@ -1,0 +1,191 @@
+{
+  "business": {
+    "id": "cold_room",
+    "name": "Okafor Cold Room",
+    "city": "Mile 12, Lagos",
+    "sector": "cold storage",
+    "is_synthetic": true,
+    "generator_kva": 60.0,
+    "headline": "133 L a week burned keeping a 60 kVA engine turning",
+    "state": "oversized"
+  },
+  "generator": {
+    "kva": 60.0,
+    "rated_kw": 48.0,
+    "power_factor": 0.8,
+    "fuel_type": "diesel",
+    "f0": 0.033,
+    "f1": 0.273,
+    "full_load_lph": 14.688,
+    "no_load_lph": 1.584
+  },
+  "calibration": {
+    "hours_start": 8400.0,
+    "hours_end": 8406.0,
+    "litres_refilled": 29.2,
+    "baseline_lph": 4.86,
+    "implied_load_kw": 12.0,
+    "implied_load_pct": 25.0,
+    "plausibility": "inside",
+    "message": "4.9 L/h is inside the expected range for a 60 kVA generator (1.2 to 18.4 L/h). It implies an average load of about 12.0 kW (25% of capacity)."
+  },
+  "baseline": {
+    "lph": 4.86,
+    "sigma": 0.243,
+    "k": 0.5,
+    "h": 4.0
+  },
+  "weeks": [
+    {
+      "week": 1,
+      "start_date": "2026-09-07",
+      "litres": 825.0,
+      "hours": 168.0,
+      "intensity": 4.911,
+      "rolling4": null,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.5
+    },
+    {
+      "week": 2,
+      "start_date": "2026-09-14",
+      "litres": 855.0,
+      "hours": 168.0,
+      "intensity": 5.089,
+      "rolling4": null,
+      "cusum": 0.444,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.5
+    },
+    {
+      "week": 3,
+      "start_date": "2026-09-21",
+      "litres": 840.0,
+      "hours": 168.0,
+      "intensity": 5.0,
+      "rolling4": null,
+      "cusum": 0.52,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.7
+    },
+    {
+      "week": 4,
+      "start_date": "2026-09-28",
+      "litres": 820.0,
+      "hours": 168.0,
+      "intensity": 4.881,
+      "rolling4": 4.97,
+      "cusum": 0.106,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.9
+    },
+    {
+      "week": 5,
+      "start_date": "2026-10-05",
+      "litres": 790.0,
+      "hours": 168.0,
+      "intensity": 4.702,
+      "rolling4": 4.918,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.7
+    },
+    {
+      "week": 6,
+      "start_date": "2026-10-12",
+      "litres": 785.0,
+      "hours": 168.0,
+      "intensity": 4.673,
+      "rolling4": 4.814,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 26.1
+    },
+    {
+      "week": 7,
+      "start_date": "2026-10-19",
+      "litres": 825.0,
+      "hours": 168.0,
+      "intensity": 4.911,
+      "rolling4": 4.792,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 26.7
+    },
+    {
+      "week": 8,
+      "start_date": "2026-10-26",
+      "litres": 860.0,
+      "hours": 168.0,
+      "intensity": 5.119,
+      "rolling4": 4.851,
+      "cusum": 0.566,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 26.8
+    },
+    {
+      "week": 9,
+      "start_date": "2026-11-02",
+      "litres": 820.0,
+      "hours": 168.0,
+      "intensity": 4.881,
+      "rolling4": 4.896,
+      "cusum": 0.152,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 26.6
+    },
+    {
+      "week": 10,
+      "start_date": "2026-11-09",
+      "litres": 815.0,
+      "hours": 168.0,
+      "intensity": 4.851,
+      "rolling4": 4.94,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 27.0
+    },
+    {
+      "week": 11,
+      "start_date": "2026-11-16",
+      "litres": 835.0,
+      "hours": 168.0,
+      "intensity": 4.97,
+      "rolling4": 4.955,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 27.4
+    },
+    {
+      "week": 12,
+      "start_date": "2026-11-23",
+      "litres": 770.0,
+      "hours": 168.0,
+      "intensity": 4.583,
+      "rolling4": 4.821,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 27.5
+    }
+  ],
+  "flags": [],
+  "totals": {
+    "litres_bought": 9840.0,
+    "naira_spent": 17205400,
+    "weeks": 12
+  },
+  "price_per_litre": 1750
+}

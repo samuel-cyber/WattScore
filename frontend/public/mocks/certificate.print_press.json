@@ -1,0 +1,298 @@
+{
+  "business": {
+    "id": "print_press",
+    "name": "Adeyemi Print Press",
+    "city": "Ojota, Lagos",
+    "sector": "printing",
+    "is_synthetic": true,
+    "generator_kva": 20.0,
+    "headline": "No anomaly found",
+    "state": "clean"
+  },
+  "generator": {
+    "kva": 20.0,
+    "rated_kw": 16.0,
+    "power_factor": 0.8,
+    "fuel_type": "diesel",
+    "f0": 0.033,
+    "f1": 0.273,
+    "full_load_lph": 4.896,
+    "no_load_lph": 0.528
+  },
+  "calibration": {
+    "hours_start": 3120.0,
+    "hours_end": 3124.0,
+    "litres_refilled": 11.9,
+    "baseline_lph": 2.985,
+    "implied_load_kw": 9.0,
+    "implied_load_pct": 56.2,
+    "plausibility": "inside",
+    "message": "3.0 L/h is inside the expected range for a 20 kVA generator (0.4 to 6.1 L/h). It implies an average load of about 9.0 kW (56% of capacity)."
+  },
+  "weeks": [
+    {
+      "week": 1,
+      "start_date": "2026-09-07",
+      "litres": 160.0,
+      "hours": 52.0,
+      "intensity": 3.077,
+      "rolling4": null,
+      "cusum": 0.116,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.5
+    },
+    {
+      "week": 2,
+      "start_date": "2026-09-14",
+      "litres": 155.0,
+      "hours": 52.0,
+      "intensity": 2.981,
+      "rolling4": null,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.5
+    },
+    {
+      "week": 3,
+      "start_date": "2026-09-21",
+      "litres": 160.0,
+      "hours": 54.0,
+      "intensity": 2.963,
+      "rolling4": null,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.7
+    },
+    {
+      "week": 4,
+      "start_date": "2026-09-28",
+      "litres": 160.0,
+      "hours": 53.0,
+      "intensity": 3.019,
+      "rolling4": 3.009,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.9
+    },
+    {
+      "week": 5,
+      "start_date": "2026-10-05",
+      "litres": 160.0,
+      "hours": 53.0,
+      "intensity": 3.019,
+      "rolling4": 2.995,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.7
+    },
+    {
+      "week": 6,
+      "start_date": "2026-10-12",
+      "litres": 170.0,
+      "hours": 53.0,
+      "intensity": 3.208,
+      "rolling4": 3.052,
+      "cusum": 0.991,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 26.1
+    },
+    {
+      "week": 7,
+      "start_date": "2026-10-19",
+      "litres": 150.0,
+      "hours": 52.0,
+      "intensity": 2.885,
+      "rolling4": 3.033,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 26.7
+    },
+    {
+      "week": 8,
+      "start_date": "2026-10-26",
+      "litres": 165.0,
+      "hours": 56.0,
+      "intensity": 2.946,
+      "rolling4": 3.014,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 26.8
+    },
+    {
+      "week": 9,
+      "start_date": "2026-11-02",
+      "litres": 145.0,
+      "hours": 52.0,
+      "intensity": 2.788,
+      "rolling4": 2.958,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 26.6
+    },
+    {
+      "week": 10,
+      "start_date": "2026-11-09",
+      "litres": 160.0,
+      "hours": 56.0,
+      "intensity": 2.857,
+      "rolling4": 2.87,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 27.0
+    },
+    {
+      "week": 11,
+      "start_date": "2026-11-16",
+      "litres": 180.0,
+      "hours": 55.0,
+      "intensity": 3.273,
+      "rolling4": 2.968,
+      "cusum": 1.428,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 27.4
+    },
+    {
+      "week": 12,
+      "start_date": "2026-11-23",
+      "litres": 155.0,
+      "hours": 52.0,
+      "intensity": 2.981,
+      "rolling4": 2.977,
+      "cusum": 0.899,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 27.5
+    }
+  ],
+  "flags": [],
+  "financing": {
+    "verified_monthly_spend": 1200601,
+    "bank_verified": 874173,
+    "receipted_cash": 326428,
+    "physics_cap_monthly": 1978637,
+    "capped": false,
+    "chosen_rung": "solar_daytime",
+    "projected_monthly_saving": 1206338,
+    "min_coverage_ratio": 1.3,
+    "annual_rate_pct": 24.0,
+    "tenor_months": 60,
+    "max_affordable_payment": 927952,
+    "max_principal": 32256445,
+    "coverage_ratio_at_quote": 1.258,
+    "readiness": "ready",
+    "reasons": [
+      "12 weeks of records with no unexplained drift give a measured baseline.",
+      "The chosen fix saves about ₦1,206,338 a month, which can carry a payment of up to ₦927,952.",
+      "At ₦33,337,522 the saving covers the payment 1.26 times, below the lender's minimum of 1.3. It would qualify with a tenor of about 65 months at 24%, or a cost of at most ₦32,256,445 over 60 months.",
+      "60-month tenor: Lease-to-own solar in Nigeria runs 5-10 years, e.g. Arnergy (TechCrunch, Apr 2025)",
+      "Illustrative lender terms; the lender sets these"
+    ]
+  },
+  "ladder": [
+    {
+      "rank": 1,
+      "key": "fuel_control",
+      "name": "Weekly fuel-control routine",
+      "summary": "No unexplained drift right now. Keep logging deliveries and hours weekly to stay that way.",
+      "capex_naira": 0,
+      "naira_per_month": 0,
+      "litres_per_month": 0.0,
+      "co2_kg_per_month": 0.0,
+      "payback_months": null,
+      "detail": {},
+      "assumptions": [
+        "No active drift, so no saving is claimed"
+      ],
+      "is_illustrative_cost": false
+    },
+    {
+      "rank": 2,
+      "key": "solar_daytime",
+      "name": "Solar for daytime load",
+      "summary": "About 23.8 kWp of solar to cover daytime load, so the generator runs only outside sun hours.",
+      "capex_naira": 33337522,
+      "naira_per_month": 1206338,
+      "litres_per_month": 689.3,
+      "co2_kg_per_month": 1847.4,
+      "payback_months": 27.6,
+      "detail": {
+        "daytime_hours_per_week": 53.3,
+        "daytime_load_kw": 9.0,
+        "baseline_lph": 2.985,
+        "performance_ratio": 0.75,
+        "peak_sun_hours": 4.535,
+        "kwp": 23.8,
+        "payback_months_low": 11.8,
+        "payback_months_high": 37.5
+      },
+      "assumptions": [
+        "9 daytime generator hours a day, 6 days a week",
+        "Displaced fuel at the 2.98 L/h baseline",
+        "Performance ratio 0.75",
+        "4.54 peak sun hours a day (NASA POWER, 2025 annual mean)",
+        "Illustrative cost at ₦1,400,000 per kWp, replace with a real quote",
+        "Source: MIMAH, Commercial Solar Installation Cost in Nigeria (2026), 10 kWp band: N1.4m-N1.9m per kWp",
+        "Payback range at ₦600,000 to ₦1,900,000 per kWp. Low end: Mars Solar Group, Diesel vs Solar Cost in Nigeria 2026, N600k-N900k per kW; high end: MIMAH, Commercial Solar Installation Cost in Nigeria (2026), 10 kWp band: N1.4m-N1.9m per kWp",
+        "Financed over 60 months by default: Lease-to-own solar in Nigeria runs 5-10 years, e.g. Arnergy (TechCrunch, Apr 2025)"
+      ],
+      "is_illustrative_cost": true
+    },
+    {
+      "rank": 3,
+      "key": "right_size",
+      "name": "Right-size the generator",
+      "summary": "Swap the 20 kVA generator for a 15 kVA one sized to the measured load.",
+      "capex_naira": 3250000,
+      "naira_per_month": 53346,
+      "litres_per_month": 30.5,
+      "co2_kg_per_month": 81.7,
+      "payback_months": 60.9,
+      "detail": {
+        "from_kva": 20.0,
+        "to_kva": 15,
+        "load_kw": 9.0,
+        "headroom": 1.25,
+        "lph_before": 2.985,
+        "lph_after": 2.853,
+        "litres_per_week": 7.0,
+        "payback_months_low": 51.6,
+        "payback_months_high": 79.7
+      },
+      "assumptions": [
+        "Same 9.0 kW average load as the calibration run",
+        "Keeps 1.25x headroom for start-up loads",
+        "53 generator hours a week",
+        "Illustrative cost ₦3,250,000 for a 15 kVA set, replace with a real quote",
+        "Source: Titanium Power Solutions, Perkins 30kVA soundproof diesel generator listing, NGN 6,500,000",
+        "Scaled linearly by kVA from the 30 kVA price (₦6,500,000)",
+        "Resale value of the old generator is not counted",
+        "Payback range at ₦2,750,000 (Paykobo, Cummins 30 kVA listing) to ₦4,250,000 (Zit Nigeria, Perkins UK 30kVA listing), scaled by kVA"
+      ],
+      "is_illustrative_cost": true
+    }
+  ],
+  "method_notes": [
+    "Fuel curve: HOMER linear model F = F0·Y + F1·P with F0 = 0.033 and F1 = 0.273 L/h per kW; the site's own calibration run sets the baseline and the curve only checks it is plausible.",
+    "Drift detection: one-sided CUSUM on weekly litres per hour, k = 0.5, h = 4, sigma from the first clean weeks with a floor of 5% of the baseline. The flag starts the week after CUSUM was last zero.",
+    "Unaccounted litres = sum of (weekly intensity − baseline) × hours over the flagged run.",
+    "Price check: a receipt is flagged when its amount differs from the matched bank alert by more than 2%; its litres are then counted as bank amount ÷ unit price.",
+    "Verified spend counts bank-matched purchases and cash receipts only, capped at what the generator can burn at full load.",
+    "CO₂: 2.68 kg per litre of diesel. Monthly figures are weekly × 4.33.",
+    "Possible causes always start with higher business load or seasonal heat. A flag is a pattern to review with the people involved, not a finding about anyone.",
+    "Weekly temperature is the NASA POWER daily mean T2M for the same calendar weeks of 2025 (2025 data, not this year's).",
+    "Synthetic demo data: the business and its records are invented."
+  ],
+  "generated_at": "2026-11-29T12:00:00Z",
+  "certificate_id": "WS-20261129-9CBB96A6"
+}

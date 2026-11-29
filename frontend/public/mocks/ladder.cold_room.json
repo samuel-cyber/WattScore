@@ -1,0 +1,82 @@
+[
+  {
+    "rank": 1,
+    "key": "fuel_control",
+    "name": "Weekly fuel-control routine",
+    "summary": "No unexplained drift right now. Keep logging deliveries and hours weekly to stay that way.",
+    "capex_naira": 0,
+    "naira_per_month": 0,
+    "litres_per_month": 0.0,
+    "co2_kg_per_month": 0.0,
+    "payback_months": null,
+    "detail": {},
+    "assumptions": [
+      "No active drift, so no saving is claimed"
+    ],
+    "is_illustrative_cost": false
+  },
+  {
+    "rank": 2,
+    "key": "right_size",
+    "name": "Right-size the generator",
+    "summary": "Swap the 60 kVA generator for a 30 kVA one sized to the measured load.",
+    "capex_naira": 6500000,
+    "naira_per_month": 1008232,
+    "litres_per_month": 576.1,
+    "co2_kg_per_month": 1544.0,
+    "payback_months": 6.4,
+    "detail": {
+      "from_kva": 60.0,
+      "to_kva": 30,
+      "load_kw": 12.0,
+      "headroom": 2.0,
+      "lph_before": 4.86,
+      "lph_after": 4.068,
+      "litres_per_week": 133.1,
+      "payback_months_low": 5.5,
+      "payback_months_high": 8.4
+    },
+    "assumptions": [
+      "Same 12.0 kW average load as the calibration run",
+      "Keeps 2.0x headroom for start-up loads",
+      "168 generator hours a week",
+      "Illustrative cost ₦6,500,000 for a 30 kVA set, replace with a real quote",
+      "Source: Titanium Power Solutions, Perkins 30kVA soundproof diesel generator listing, NGN 6,500,000",
+      "Resale value of the old generator is not counted",
+      "Payback range at ₦5,500,000 (Paykobo, Cummins 30 kVA listing) to ₦8,500,000 (Zit Nigeria, Perkins UK 30kVA listing)"
+    ],
+    "is_illustrative_cost": true
+  },
+  {
+    "rank": 3,
+    "key": "solar_daytime",
+    "name": "Solar for daytime load",
+    "summary": "About 35.3 kWp of solar to cover daytime load, so the generator runs only outside sun hours.",
+    "capex_naira": 49388921,
+    "naira_per_month": 2577866,
+    "litres_per_month": 1473.1,
+    "co2_kg_per_month": 3947.8,
+    "payback_months": 19.2,
+    "detail": {
+      "daytime_hours_per_week": 70.0,
+      "daytime_load_kw": 12.0,
+      "baseline_lph": 4.86,
+      "performance_ratio": 0.75,
+      "peak_sun_hours": 4.535,
+      "kwp": 35.3,
+      "payback_months_low": 8.2,
+      "payback_months_high": 26.0
+    },
+    "assumptions": [
+      "10 daytime generator hours a day, 7 days a week",
+      "Displaced fuel at the 4.86 L/h baseline",
+      "Performance ratio 0.75",
+      "4.54 peak sun hours a day (NASA POWER, 2025 annual mean)",
+      "Illustrative cost at ₦1,400,000 per kWp, replace with a real quote",
+      "Source: MIMAH, Commercial Solar Installation Cost in Nigeria (2026), 10 kWp band: N1.4m-N1.9m per kWp",
+      "Payback range at ₦600,000 to ₦1,900,000 per kWp. Low end: Mars Solar Group, Diesel vs Solar Cost in Nigeria 2026, N600k-N900k per kW; high end: MIMAH, Commercial Solar Installation Cost in Nigeria (2026), 10 kWp band: N1.4m-N1.9m per kWp",
+      "Financed over 60 months by default: Lease-to-own solar in Nigeria runs 5-10 years, e.g. Arnergy (TechCrunch, Apr 2025)"
+    ],
+    "is_illustrative_cost": true
+  }
+]

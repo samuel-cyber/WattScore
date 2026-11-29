@@ -1,0 +1,25 @@
+{
+  "drafts": [
+    {
+      "id": "draft-b07c11c5-1",
+      "date": "2026-10-27",
+      "litres": null,
+      "unit_price": null,
+      "amount_paid": 358750,
+      "bank_amount": 358750,
+      "source": "bank_alert",
+      "confidence": 0.98,
+      "confirmed": false,
+      "check": {
+        "hard_flag": false,
+        "hard_gap_pct": null,
+        "soft_warning": false,
+        "price_vs_median_pct": null,
+        "message": null
+      },
+      "image_url": null
+    }
+  ],
+  "cached": true,
+  "model": "golden-ground-truth"
+}
