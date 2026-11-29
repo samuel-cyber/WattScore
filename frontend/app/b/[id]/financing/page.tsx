@@ -19,15 +19,21 @@ const RUNG_LABEL: Record<RungKeyT, string> = {
   solar_daytime: "Solar for daytime load",
 };
 
-function Row({ label, value, sub, strong }: { label: string; value: number; sub?: React.ReactNode; strong?: boolean }) {
+/** One line of the worked calculation: an operator margin, the line, the amount. */
+function Row({ op, label, value, sub, strong }: { op?: string; label: string; value: number; sub?: React.ReactNode; strong?: boolean }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-3.5">
+    <div className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-x-3 py-3.5">
+      <span className="serif pt-0.5 text-[17px] text-ink-3" aria-hidden>
+        {op}
+      </span>
       <div>
-        <p className={strong ? "font-medium text-ink" : "text-ink"}>{label}</p>
+        <p className={strong ? "font-semibold text-ink" : "text-ink"}>{label}</p>
         {sub && <div className="mt-0.5 text-small text-ink-2">{sub}</div>}
       </div>
-      <p className={"figure shrink-0 text-right " + (strong ? "text-[22px] font-semibold text-ink" : "text-[17px] font-medium text-ink")}>
-        <CountUp value={value} format={naira} duration={0.5} />
+      <p className={"figure shrink-0 text-right " + (strong ? "serif text-[28px] font-semibold leading-9 text-ink" : "text-[17px] font-medium text-ink")}>
+        <span className={strong ? "total" : undefined}>
+          <CountUp value={value} format={naira} duration={0.5} />
+        </span>
       </p>
     </div>
   );
@@ -85,9 +91,9 @@ function FinancingInner() {
   const tenorShown = terms.tenor ?? f?.tenor_months ?? 60;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
-      <section className="card p-6 lg:col-span-7" aria-labelledby="fin-title">
-        <h1 id="fin-title" className="text-h2">
+    <div className="grid gap-10 lg:grid-cols-12">
+      <section className="lg:col-span-7" aria-labelledby="fin-title">
+        <h1 id="fin-title" className="text-[30px] font-semibold leading-9">
           Clean-energy financing readiness
         </h1>
         {!f ? (
@@ -109,7 +115,7 @@ function FinancingInner() {
               </ul>
             </div>
 
-            <div className="mt-6 divide-y divide-line border-y border-line">
+            <div className="mt-7 divide-y divide-line border-y border-ink/80">
               <Row
                 label="Verified monthly diesel spend"
                 value={f.verified_monthly_spend}
@@ -127,11 +133,13 @@ function FinancingInner() {
               />
               <Row label={`Projected saving · ${RUNG_LABEL[f.chosen_rung]}`} value={f.projected_monthly_saving} sub="Per month, from the fix ladder" />
               <Row
+                op="÷"
                 label="Maximum affordable monthly payment"
                 value={f.max_affordable_payment}
                 sub={<>Saving ÷ the lender&apos;s {f.min_coverage_ratio.toFixed(2)}× minimum coverage</>}
               />
               <Row
+                op="="
                 label="Maximum loan principal"
                 value={f.max_principal}
                 strong
@@ -143,7 +151,7 @@ function FinancingInner() {
               />
             </div>
 
-            <div className="mt-6 rounded-[10px] bg-surface-2 p-5">
+            <div className="mt-8 border border-line bg-surface p-5">
               <CoverageGauge ratio={f.coverage_ratio_at_quote} min={f.min_coverage_ratio} />
             </div>
           </motion.div>
@@ -155,7 +163,7 @@ function FinancingInner() {
       </section>
 
       <aside className="card h-fit p-6 lg:sticky lg:top-6 lg:col-span-5" aria-labelledby="terms-title">
-        <h2 id="terms-title" className="text-h3">
+        <h2 id="terms-title" className="text-[22px] font-semibold leading-7">
           Lender terms
         </h2>
         <p className="mt-0.5 text-small text-ink-2">Illustrative lender terms. The lender sets these.</p>

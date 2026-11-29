@@ -17,7 +17,7 @@ export function PurchaseRow({ purchase: p }: { purchase: Purchase }) {
   return (
     <li
       className={cn(
-        "rounded-[10px] border border-line bg-surface p-3",
+        "rounded-[3px] border border-line bg-surface p-3",
         hard && "border-flag/50 bg-flag-soft/50",
       )}
     >

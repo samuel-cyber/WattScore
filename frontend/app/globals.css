@@ -2,45 +2,48 @@
 @tailwind components;
 @tailwind utilities;
 
+/* WattScore "audit ledger", three-colour system: bone (dominant), indigo black (anchor), amber (attention). */
 :root {
-  --bg: #f7f7f4;
-  --surface: #ffffff;
-  --surface-2: #f1f1ec;
-  --line: #e4e4de;
-  --ink: #0b1220;
-  --ink-2: #475467;
-  --ink-3: #667085;
-  --brand: #0f766e;
-  --brand-soft: #ccfbf1;
-  --flag: #d97706;
-  --flag-ink: #b45309;
-  --flag-soft: #fef3c7;
-  --ok: #15803d;
-  --ok-soft: #dcfce7;
-  --error: #b91c1c;
-  --error-soft: #fee2e2;
+  --bg: #efe7d6; /* bone ground */
+  --surface: #f8f3e8; /* the sheet */
+  --surface-2: #e5dcc8; /* inset, table head */
+  --line: #d6cbb3; /* hairline rule */
+  --ink: #15182b; /* indigo-tinted black text */
+  --ink-2: #4b4e63;
+  --ink-3: #74768a;
+  --deep: #0e1330; /* indigo black: masthead, hero, primary buttons */
+  --brand: #10163a;
+  --brand-2: #060a20;
+  --brand-soft: #dcdeea; /* normal band, indigo tint */
+  --flag: #f2a516; /* amber: the one accent, what needs attention */
+  --flag-ink: #8a5300;
+  --flag-soft: #fbe3a8;
+  --ok: #2e6b48;
+  --ok-soft: #d9e6dc;
+  --error: #a3312a; /* bad input only */
+  --error-soft: #f3d8d3;
 
-  /* shadcn semantic tokens mapped onto the WattScore palette (HSL triplets) */
-  --background: 60 14% 96%;
-  --foreground: 222 49% 8%;
-  --card: 0 0% 100%;
-  --card-foreground: 222 49% 8%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 222 49% 8%;
-  --primary: 175 77% 26%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 60 11% 93%;
-  --secondary-foreground: 222 49% 8%;
-  --muted: 60 11% 93%;
-  --muted-foreground: 216 18% 34%;
-  --accent: 166 76% 89%;
-  --accent-foreground: 175 77% 20%;
-  --destructive: 0 74% 42%;
+  /* shadcn semantic names, mapped onto the palette */
+  --background: 41 45% 89%;
+  --foreground: 231 35% 13%;
+  --card: 40 55% 94%;
+  --card-foreground: 231 35% 13%;
+  --popover: 40 55% 94%;
+  --popover-foreground: 231 35% 13%;
+  --primary: 231 57% 15%;
+  --primary-foreground: 41 45% 89%;
+  --secondary: 41 32% 84%;
+  --secondary-foreground: 231 35% 13%;
+  --muted: 41 32% 84%;
+  --muted-foreground: 232 14% 34%;
+  --accent: 39 89% 52%;
+  --accent-foreground: 231 57% 15%;
+  --destructive: 4 59% 40%;
   --destructive-foreground: 0 0% 100%;
-  --border: 60 9% 88%;
-  --input: 60 9% 88%;
-  --ring: 175 77% 26%;
-  --radius: 10px;
+  --border: 40 30% 77%;
+  --input: 40 30% 77%;
+  --ring: 39 89% 52%;
+  --radius: 3px;
 }
 
 @layer base {
@@ -49,28 +52,37 @@
   }
   html {
     -webkit-font-smoothing: antialiased;
+    accent-color: var(--brand);
+    scrollbar-color: #c4b99f transparent;
+    scrollbar-width: thin;
   }
   body {
-    @apply bg-bg text-ink;
+    @apply bg-bg text-ink font-sans;
     font-size: 15px;
     line-height: 24px;
+    font-feature-settings: "lnum" 1;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-serif), Georgia, serif;
+    letter-spacing: -0.01em;
   }
   :focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
   ::selection {
-    background: var(--brand-soft);
+    background: var(--flag-soft);
     color: var(--ink);
   }
   input,
   textarea {
     caret-color: var(--brand);
-  }
-  html {
-    accent-color: var(--brand);
-    scrollbar-color: #c9c9c1 transparent;
-    scrollbar-width: thin;
   }
   a {
     text-underline-offset: 3px;
@@ -78,42 +90,91 @@
 }
 
 @layer components {
+  /* A panel on the sheet: flat, hairline, square-ish. No shadows, no pills. */
   .card {
-    @apply rounded-card bg-surface border border-line shadow-rest;
+    @apply rounded-[3px] border border-line bg-surface;
   }
   .label {
-    @apply text-[12px] leading-4 font-medium uppercase tracking-[0.04em] text-ink-2;
+    @apply text-[12px] font-medium leading-4 tracking-[0.02em] text-ink-2;
   }
+  /* Figures in tables and readouts: tabular lining numerals in the text face. */
   .figure {
-    @apply font-mono tabular-nums;
+    @apply tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
   }
-  /* Numbers inside running prose: tabular, but in the text face. */
   .num {
-    @apply tabular-nums font-medium text-ink;
+    @apply font-medium text-ink tabular-nums;
+  }
+  /* Accounting total: the double rule under a final figure. */
+  .total {
+    text-decoration-line: underline;
+    text-decoration-style: double;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--flag);
+    text-underline-offset: 7px;
+  }
+  .serif {
+    font-family: var(--font-serif), Georgia, serif;
+  }
+  /* Rubber-stamp status: rectangular, hairline, small caps. */
+  .stamp {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border px-1.5 py-px text-[11px] font-semibold uppercase leading-4 tracking-[0.08em];
+  }
+  .rule-double {
+    border-bottom: 3px double var(--ink);
   }
 }
 
 /* Detection marker pulse */
 @keyframes ws-pulse {
-  0% { r: 6; opacity: 0.55; }
-  100% { r: 22; opacity: 0; }
+  0% {
+    r: 9;
+    opacity: 0.6;
+  }
+  100% {
+    r: 24;
+    opacity: 0;
+  }
 }
 .ws-pulse {
-  animation: ws-pulse 1.4s ease-out 3;
-  transform-box: fill-box;
+  animation: ws-pulse 1.4s cubic-bezier(0.16, 1, 0.3, 1) 3;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ws-pulse { animation: none; opacity: 0; }
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .ws-pulse {
+    animation: none;
+    opacity: 0;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 /* Certificate print */
-@page { size: A4 portrait; margin: 14mm; }
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
 @media print {
-  body { background: #fff !important; }
-  .no-print { display: none !important; }
-  .print-page { box-shadow: none !important; border: 0 !important; margin: 0 !important; padding: 0 !important; width: auto !important; }
-  .print-break { break-before: page; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-page {
+    box-shadow: none !important;
+    border: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    background: #fff !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

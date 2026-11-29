@@ -52,22 +52,18 @@ function LadderRung({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, delay: i * 0.06 }}
-      className="relative pl-12 sm:pl-14"
+      className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-t border-ink/80 pt-5 sm:grid-cols-[3.5rem_minmax(0,1fr)]"
     >
-      <span className="figure absolute left-0 top-6 z-10 flex size-9 items-center justify-center rounded-full border-2 border-brand bg-surface text-[15px] font-semibold text-brand sm:size-10">
+      <span className="serif text-[36px] font-semibold leading-none text-ink sm:text-[44px]" aria-label={`Rank ${rung.rank}`}>
         {rung.rank}
       </span>
-      <article className="card p-5 transition-shadow duration-150 hover:shadow-raised sm:p-6">
+      <article className="pb-2">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="text-h3">{rung.name}</h2>
-            <p className="mt-0.5 text-ink-2">{rung.summary}</p>
+            <h2 className="serif text-[22px] font-semibold leading-7">{rung.name}</h2>
+            <p className="mt-1 text-ink-2">{rung.summary}</p>
           </div>
-          {rung.is_illustrative_cost && (
-            <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-[12px] font-medium text-ink-2">
-              Illustrative cost, replace with a real quote
-            </span>
-          )}
+          {rung.is_illustrative_cost && <span className="stamp border-dashed border-ink-3 text-ink-2">Illustrative cost</span>}
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -87,9 +83,9 @@ function LadderRung({
             <p className="text-small text-ink-2">No saving claimed right now. Keep logging to stay this way.</p>
           ) : rung.payback_months != null ? (
             <div className="flex items-center gap-3">
-              <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
+              <div className="h-1.5 flex-1 overflow-hidden bg-surface-2">
                 <motion.div
-                  className="h-full rounded-full bg-brand"
+                  className="h-full bg-brand"
                   initial={{ width: 0 }}
                   animate={{ width: `${width}%` }}
                   transition={{ duration: 0.5, delay: 0.15 + i * 0.06, ease: "easeOut" }}
@@ -182,7 +178,7 @@ export default function LadderPage() {
           ))}
         </div>
       ) : (
-        <ol className="relative mt-8 space-y-6 before:absolute before:bottom-8 before:left-[17px] before:top-8 before:w-0.5 before:bg-line sm:before:left-[19px]">
+        <ol className="mt-8 space-y-8">
           {rungs.map((r, i) => (
             <LadderRung
               key={r.key}

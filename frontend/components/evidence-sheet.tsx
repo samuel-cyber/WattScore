@@ -40,7 +40,7 @@ export function EvidenceSheet({
           <section>
             <h3 className="label">Checked first: load and heat</h3>
             <div className="mt-3 grid gap-2">
-              <div className="flex items-start gap-3 rounded-[10px] bg-surface-2 p-3 text-small">
+              <div className="flex items-start gap-3 rounded-[3px] bg-surface-2 p-3 text-small">
                 <Thermometer className="mt-0.5 size-4 shrink-0 text-ink-2" aria-hidden />
                 <p>
                   {lc.temp_anomaly_c != null ? (
@@ -57,7 +57,7 @@ export function EvidenceSheet({
                   )}
                 </p>
               </div>
-              <div className="flex items-start gap-3 rounded-[10px] bg-surface-2 p-3 text-small">
+              <div className="flex items-start gap-3 rounded-[3px] bg-surface-2 p-3 text-small">
                 <Wrench className="mt-0.5 size-4 shrink-0 text-ink-2" aria-hidden />
                 <p>
                   {lc.equipment_changes.length
@@ -67,7 +67,7 @@ export function EvidenceSheet({
               </div>
               <p
                 className={
-                  "rounded-[10px] px-3 py-2 text-small font-medium " +
+                  "rounded-[3px] px-3 py-2 text-small font-medium " +
                   (lc.explained_by_load ? "bg-brand-soft text-brand" : "bg-flag-soft text-flag-ink")
                 }
               >

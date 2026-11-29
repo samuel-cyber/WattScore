@@ -2,84 +2,69 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, Eye, Play, RotateCcw, Gauge } from "lucide-react";
+import { ArrowRight, Play, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useData, useReducedMotion } from "@/lib/use-data";
-import { co2, litres, litres1, lph, naira, nairaCompact, pct, kw } from "@/lib/format";
+import { co2, litres, litres1, lph, naira, nairaCompact, pct, kw, shortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useBusiness } from "@/components/business-context";
 import { ControlChartView, CusumStrip } from "@/components/control-chart";
 import { CountUp } from "@/components/count-up";
 import { EvidenceSheet } from "@/components/evidence-sheet";
+import { Tickmark } from "@/components/badges";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { ControlChart, Rung } from "@/lib/types";
+import type { ControlChart, Rung, Week } from "@/lib/types";
 
 const STEP_MS = 350;
 
-function StatCard({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
-  return (
-    <div className="card p-5">
-      <p className="label">{label}</p>
-      <p className="figure mt-1.5 text-[22px] font-semibold leading-7 text-ink">{value}</p>
-      {sub && <p className="mt-0.5 text-small text-ink-2">{sub}</p>}
-    </div>
-  );
-}
-
-function HeadlineCard({
+/** The headline, written as an auditor's finding: one sentence, the total double-ruled. */
+function Statement({
   chart,
   ladder,
   phase,
+  shown,
   onEvidence,
 }: {
   chart: ControlChart;
   ladder: Rung[] | undefined;
-  phase: "idle" | "watching" | "revealed";
+  phase: "watching" | "revealed";
+  shown: number;
   onEvidence: () => void;
 }) {
   const flag = chart.flags[0];
   const state = chart.business.state;
   const rightSize = ladder?.find((r) => r.key === "right_size");
-  const tone =
-    phase === "watching" ? "watch" : flag ? "flag" : state === "oversized" ? "brand" : "ok";
-  const toneCls = {
-    watch: "border-line",
-    flag: "border-flag/40 bg-[linear-gradient(180deg,#FFFBEB_0%,#FFFFFF_70%)]",
-    ok: "border-ok/30 bg-[linear-gradient(180deg,#F0FDF4_0%,#FFFFFF_70%)]",
-    brand: "border-brand/30 bg-[linear-gradient(180deg,#F0FDFA_0%,#FFFFFF_70%)]",
-  }[tone];
+  const big = "serif text-[34px] leading-[42px] sm:text-[44px] sm:leading-[54px] font-semibold tracking-[-0.015em] text-ink";
 
   return (
-    <div className={cn("card relative flex h-full flex-col justify-between overflow-hidden p-6", toneCls)}>
+    <section aria-live="polite" className="min-h-[188px]">
       <AnimatePresence mode="wait">
         {phase === "watching" ? (
-          <motion.div key="watch" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex h-full flex-col justify-center">
-            <p className="flex items-center gap-3 text-h1 text-ink-2">
-              <span className="relative flex size-3">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-60" />
-                <span className="relative inline-flex size-3 rounded-full bg-brand" />
-              </span>
-              Watching…
+          <motion.div key="watch" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <p className={cn(big, "italic text-ink-2")}>
+              Checking week <span className="figure not-italic text-ink">{shown}</span> of {chart.weeks.length}…
             </p>
-            <p className="mt-2 text-ink-2">Each week is compared with this generator&apos;s own baseline.</p>
+            <p className="mt-3 max-w-2xl text-ink-2">Each week is compared with this generator&apos;s own calibrated baseline.</p>
           </motion.div>
         ) : flag ? (
-          <motion.div key="flag" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ type: "spring", stiffness: 320, damping: 32 }}>
-            <p className="text-[40px] font-semibold leading-[48px] text-ink sm:text-display">
-              <CountUp value={flag.naira} format={naira} />
+          <motion.div key="flag" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
+            <p className={big}>
+              <span className="total figure text-flag-ink">
+                <CountUp value={flag.naira} format={naira} />
+              </span>{" "}
+              of diesel is unaccounted for since week {flag.start_week}.
             </p>
-            <p className="mt-2 max-w-lg text-ink-2">
-              of diesel unaccounted for since week {flag.start_week} ·{" "}
-              <span className="num">{litres(flag.litres)}</span> ·{" "}
-              <span className="num">{co2(flag.co2_kg)}</span>. Estimated against this generator&apos;s own
-              calibrated baseline.
+            <p className="mt-3 max-w-2xl text-ink-2">
+              That is <span className="num">{litres(flag.litres)}</span> and <span className="num">{co2(flag.co2_kg)}</span> above
+              this generator&apos;s calibrated baseline, flagged in week {flag.detected_week}.{" "}
+              {flag.load_check.explained_by_load
+                ? "The load check explains it: more equipment or heat."
+                : "Neither new equipment nor hotter weather explains it."}
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Button onClick={onEvidence}>
-                <Eye /> See evidence
-              </Button>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Button onClick={onEvidence}>See the evidence</Button>
               <Button variant="secondary" asChild>
                 <Link href={`/b/${chart.business.id}/ladder`}>
                   Cheapest fixes <ArrowRight />
@@ -88,20 +73,23 @@ function HeadlineCard({
             </div>
           </motion.div>
         ) : state === "oversized" ? (
-          <motion.div key="over" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }}>
-            <p className="text-[40px] font-semibold leading-[48px] text-ink sm:text-display">
+          <motion.div key="over" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+            <p className={big}>
               {rightSize ? (
-                <CountUp value={Number(rightSize.detail.litres_per_week)} format={(n) => `${Math.round(n)} L a week`} />
+                <span className="total figure text-brand">
+                  <CountUp value={Number(rightSize.detail.litres_per_week)} format={(n) => `${Math.round(n)} L`} />
+                </span>
               ) : (
-                <Skeleton className="h-12 w-64" />
-              )}
+                <Skeleton className="inline-block h-10 w-28 align-middle" />
+              )}{" "}
+              a week is burned just keeping a {chart.generator.kva} kVA engine turning.
             </p>
-            <p className="mt-2 max-w-lg text-ink-2">
+            <p className="mt-3 max-w-2xl text-ink-2">
               {rightSize
-                ? `burned just keeping a ${rightSize.detail.from_kva} kVA engine turning. Right-size to ${rightSize.detail.to_kva} kVA and save about ${nairaCompact(rightSize.naira_per_month ?? 0)} a month.`
+                ? <>The load is {pct(chart.calibration.implied_load_pct)} of what this engine can deliver. Right-sizing to {rightSize.detail.to_kva} kVA saves about <span className="num">{nairaCompact(rightSize.naira_per_month ?? 0)}</span> a month.</>
                 : chart.business.headline}
             </p>
-            <div className="mt-5">
+            <div className="mt-6">
               <Button asChild>
                 <Link href={`/b/${chart.business.id}/ladder`}>
                   See the fix ladder <ArrowRight />
@@ -110,20 +98,116 @@ function HeadlineCard({
             </div>
           </motion.div>
         ) : (
-          <motion.div key="ok" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }}>
-            <p className="flex items-center gap-3 text-[40px] font-semibold leading-[48px] text-ink sm:text-display">
-              <motion.span initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 400, damping: 18 }}>
-                <CheckCircle2 className="size-11 text-ok" aria-hidden />
-              </motion.span>
-              No anomaly found
+          <motion.div key="ok" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+            <p className={cn(big, "flex flex-wrap items-baseline gap-x-3")}>
+              <span>No anomaly found in {chart.weeks.length} weeks.</span>
             </p>
-            <p className="mt-2 max-w-lg text-ink-2">
-              {chart.weeks.length} weeks within the normal band for this generator. Fuel use matches its own calibrated
-              baseline of <span className="num">{lph(chart.baseline.lph)}</span>.
+            <p className="mt-3 max-w-2xl text-ink-2">
+              Every week sits inside the normal band for this generator. Fuel use matches its calibrated baseline of{" "}
+              <span className="num">{lph(chart.baseline.lph)}</span>.
             </p>
           </motion.div>
         )}
       </AnimatePresence>
+    </section>
+  );
+}
+
+function Fact({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
+  return (
+    <div className="py-4 sm:px-6 sm:first:pl-0">
+      <dt className="label">{label}</dt>
+      <dd className="figure mt-1 text-[22px] font-medium leading-7 text-ink">{value}</dd>
+      {sub && <dd className="mt-0.5 text-small text-ink-2">{sub}</dd>}
+    </div>
+  );
+}
+
+/** The signature: the twelve weeks as a ledger, each row ticked by the auditor or circled. */
+function WeekLedger({ chart, shown, onFlag }: { chart: ControlChart; shown: number; onFlag: () => void }) {
+  const { lph: base, sigma } = chart.baseline;
+  const upper = base + 2 * sigma;
+  const detected = chart.flags[0]?.detected_week;
+  const mark = (w: Week) =>
+    w.status === "input_error" ? "error" : w.status === "insufficient_data" ? "missing" : w.week === detected ? "flag" : w.flagged ? "above" : (w.intensity ?? 0) > upper ? "above" : "tick";
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[640px] text-left text-[14px]">
+        <caption className="sr-only">Weekly fuel ledger</caption>
+        <thead>
+          <tr className="border-b border-ink/80 text-[12px] text-ink-2">
+            <th scope="col" className="w-10 py-2 font-medium">
+              <span className="sr-only">Check</span>
+            </th>
+            <th scope="col" className="py-2 font-medium">Week</th>
+            <th scope="col" className="py-2 font-medium">Starting</th>
+            <th scope="col" className="py-2 text-right font-medium">Litres</th>
+            <th scope="col" className="py-2 text-right font-medium">Hours</th>
+            <th scope="col" className="py-2 text-right font-medium">L/h</th>
+            <th scope="col" className="py-2 text-right font-medium">vs baseline</th>
+            <th scope="col" className="py-2 text-right font-medium">Running total</th>
+            <th scope="col" className="w-36 py-2 pl-4 font-medium">Note</th>
+          </tr>
+        </thead>
+        <tbody className="figure">
+          {chart.weeks.map((w) => {
+            const visible = w.week <= shown;
+            const raw = w.intensity != null ? w.intensity - base : null;
+            const diff = raw != null && Math.abs(raw) < 0.005 ? 0 : raw;
+            const k = mark(w);
+            return (
+              <tr
+                key={w.week}
+                className={cn(
+                  "border-b border-line transition-opacity duration-300",
+                  !visible && "opacity-0",
+                  w.flagged && "bg-flag-soft/35",
+                )}
+              >
+                <td className="py-1.5">{visible && <Tickmark kind={k} />}</td>
+                <td className="py-1.5 font-medium">{w.week}</td>
+                <td className="py-1.5 text-ink-2">{shortDate(w.start_date)}</td>
+                <td className="py-1.5 text-right">{litres1(w.litres).replace(" L", "")}</td>
+                <td className="py-1.5 text-right">{w.hours.toFixed(0)}</td>
+                <td className={cn("py-1.5 text-right font-medium", w.flagged && "text-flag-ink")}>{w.intensity?.toFixed(2) ?? "—"}</td>
+                <td className={cn("py-1.5 text-right", diff != null && diff > 0 ? "text-ink" : "text-ink-2")}>
+                  {diff == null ? "—" : `${diff > 0 ? "+" : diff < 0 ? "−" : ""}${Math.abs(diff).toFixed(2)}`}
+                </td>
+                <td className="py-1.5 text-right">{w.cusum.toFixed(1)}</td>
+                <td className="py-1.5 pl-4 font-sans text-[13px]">
+                  {visible && w.week === detected ? (
+                    <button onClick={onFlag} className="serif font-semibold italic text-flag-ink underline decoration-flag/40 underline-offset-4 hover:decoration-flag">
+                      flagged: see evidence
+                    </button>
+                  ) : visible && w.status === "input_error" ? (
+                    <span className="text-error">input error</span>
+                  ) : visible && w.status === "insufficient_data" ? (
+                    <span className="text-ink-3">missing hours</span>
+                  ) : null}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+        <tfoot className="figure">
+          <tr className="text-[14px]">
+            <td />
+            <td colSpan={2} className="pt-2 font-sans font-medium">
+              {chart.totals.weeks} weeks
+            </td>
+            <td className="pt-2 text-right font-semibold">
+              <span className="total">{Math.round(chart.totals.litres_bought).toLocaleString("en-NG")}</span>
+            </td>
+            <td className="pt-2 text-right font-semibold">
+              <span className="total">{Math.round(chart.weeks.reduce((s, w) => s + w.hours, 0)).toLocaleString("en-NG")}</span>
+            </td>
+            <td colSpan={4} className="pt-2 pl-4 text-right font-sans text-small text-ink-2">
+              Baseline {lph(base)} · alert when the running total passes {chart.baseline.h}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
     </div>
   );
 }
@@ -172,15 +256,15 @@ export default function Overview() {
         clearInterval(timer.current);
         setPlaying(false);
         setPlayed(true);
-        if (!flag && chart.business.state === "clean") toast.success("No anomaly found across 12 weeks");
+        if (!flag && chart.business.state === "clean") toast.success(`No anomaly found across ${n} weeks`);
       }
     }, STEP_MS);
   }
 
   if (chartError && !chart)
     return (
-      <div className="card p-8 text-center">
-        <p className="text-h3">Something didn&apos;t load.</p>
+      <div className="border-y border-line py-10 text-center">
+        <p className="serif text-h2">Something didn&apos;t load.</p>
         <p className="mt-1 text-ink-2">{chartError.message}</p>
       </div>
     );
@@ -188,73 +272,61 @@ export default function Overview() {
   if (!chart)
     return (
       <div className="grid gap-6">
-        <div className="grid gap-6 lg:grid-cols-12">
-          <Skeleton className="h-[260px] rounded-card lg:col-span-7" />
-          <Skeleton className="h-[260px] rounded-card lg:col-span-5" />
-        </div>
-        <Skeleton className="h-[480px] rounded-card" />
+        <Skeleton className="h-28 max-w-3xl" />
+        <Skeleton className="h-20" />
+        <Skeleton className="h-[420px]" />
       </div>
     );
 
   const shown = Math.min(visible, n);
-  const phase: "idle" | "watching" | "revealed" =
-    playing && (flag ? shown < flag.detected_week : true) ? "watching" : "revealed";
+  const phase: "watching" | "revealed" = playing && (flag ? shown < flag.detected_week : true) ? "watching" : "revealed";
   const cal = chart.calibration;
   const g = chart.generator;
   const showNoLoad = chart.business.state === "oversized" && !playing;
 
   return (
-    <motion.div
-      className="grid gap-6"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.18, ease: "easeOut" }}
-    >
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <HeadlineCard chart={chart} ladder={ladder.data} phase={phase} onEvidence={() => setSheet(true)} />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-1">
-          <StatCard label="Baseline" value={lph(chart.baseline.lph)} sub={`From a ${(cal.hours_end - cal.hours_start).toFixed(0)} h brim-to-brim run`} />
-          <StatCard
-            label="Implied load"
-            value={`${pct(cal.implied_load_pct)} of ${kw(g.rated_kw)}`}
-            sub={cal.plausibility === "inside" ? "Inside the plausible range for this engine" : cal.message}
-          />
-          <StatCard
-            label={`Fuel bought · ${chart.totals.weeks} weeks`}
-            value={`${litres(chart.totals.litres_bought)}`}
-            sub={<span className="figure">{nairaCompact(chart.totals.naira_spent)} spent</span>}
-          />
-        </div>
-      </div>
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10">
+      <Statement chart={chart} ladder={ladder.data} phase={phase} shown={shown} onEvidence={() => setSheet(true)} />
 
-      <section className="card p-4 sm:p-6" aria-labelledby="chart-title">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <dl className="grid divide-line border-y border-line sm:grid-cols-3 sm:divide-x">
+        <Fact label="Calibrated baseline" value={lph(chart.baseline.lph)} sub={`From a ${(cal.hours_end - cal.hours_start).toFixed(0)} h brim-to-brim refill`} />
+        <Fact
+          label="Implied load"
+          value={`${pct(cal.implied_load_pct)} of ${kw(g.rated_kw)}`}
+          sub={cal.plausibility === "inside" ? "Plausible for this engine" : cal.message}
+        />
+        <Fact
+          label={`Fuel bought, ${chart.totals.weeks} weeks`}
+          value={litres(chart.totals.litres_bought)}
+          sub={<span className="figure">{naira(chart.totals.naira_spent)} paid</span>}
+        />
+      </dl>
+
+      <section aria-labelledby="chart-title">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 id="chart-title" className="text-h3">
+            <h2 id="chart-title" className="serif text-[24px] font-semibold leading-8">
               Fuel intensity by week
             </h2>
-            <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-small text-ink-2">
+            <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-small text-ink-2">
               <li className="flex items-center gap-1.5">
-                <span className="h-0.5 w-4 bg-ink" aria-hidden /> Litres per hour
+                <span className="h-0.5 w-4 bg-ink" aria-hidden /> Litres per running hour
               </li>
               <li className="flex items-center gap-1.5">
-                <span className="h-2.5 w-4 rounded-sm bg-brand-soft" aria-hidden /> Normal band (±2σ)
+                <span className="h-2.5 w-4 bg-brand-soft" aria-hidden /> Normal band
               </li>
               <li className="flex items-center gap-1.5">
-                <span className="w-4 border-t-[1.5px] border-dashed border-brand" aria-hidden /> Baseline{" "}
-                <span className="figure font-medium text-brand">{lph(chart.baseline.lph)}</span>
+                <span className="w-4 border-t-[1.5px] border-dashed border-brand" aria-hidden /> Baseline <span className="num">{lph(chart.baseline.lph)}</span>
               </li>
               {flag && (
                 <li className="flex items-center gap-1.5">
-                  <span className="size-2.5 rounded-full bg-flag" aria-hidden /> Flagged week
+                  <Tickmark kind="flag" className="size-4" /> Detection
                 </li>
               )}
             </ul>
           </div>
           <div className="flex items-center gap-2">
-            <div role="radiogroup" aria-label="Chart view" className="flex rounded-md bg-surface-2 p-0.5 text-[13px]">
+            <div role="radiogroup" aria-label="Chart view" className="flex rounded-[3px] border border-line text-[13px]">
               {(["weekly", "trend"] as const).map((m) => (
                 <button
                   key={m}
@@ -262,106 +334,84 @@ export default function Overview() {
                   aria-checked={mode === m}
                   onClick={() => setMode(m)}
                   className={cn(
-                    "whitespace-nowrap rounded-[8px] px-3 py-1.5 font-medium transition-colors",
-                    mode === m ? "bg-surface text-ink shadow-rest" : "text-ink-2 hover:text-ink",
+                    "whitespace-nowrap px-3 py-1.5 font-medium transition-colors first:border-r first:border-line",
+                    mode === m ? "bg-ink text-[#efe7d6]" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
                   )}
                 >
                   {m === "weekly" ? "Weekly" : "4-week trend"}
                 </button>
               ))}
             </div>
-            <Button onClick={play} disabled={playing} size="md">
+            <Button onClick={play} disabled={playing}>
               {played ? <RotateCcw /> : <Play />}
               {played ? "Replay" : `Play ${n} weeks`}
             </Button>
           </div>
         </div>
 
-        <div className="relative mt-4">
+        <div className="relative mt-5 border-t border-ink/80 pt-4">
           <ControlChartView chart={chart} visibleWeeks={shown} mode={mode} />
           <AnimatePresence>
             {showNoLoad && (
-              <motion.div
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="pointer-events-none absolute left-14 top-6 max-w-[300px] rounded-[10px] border border-brand/30 bg-surface/95 px-3 py-2 text-small shadow-rest"
+                className="serif pointer-events-none absolute left-16 top-6 max-w-[320px] bg-surface/90 text-[15px] italic leading-6 text-brand"
               >
-                <Gauge className="mr-1.5 inline size-4 text-brand" aria-hidden />
-                <span className="figure font-medium text-ink">{lph(g.no_load_lph)}</span> of{" "}
-                <span className="figure font-medium text-ink">{lph(chart.baseline.lph)}</span> is just keeping the engine turning.
-              </motion.div>
+                <span className="figure font-semibold not-italic">{lph(g.no_load_lph)}</span> of{" "}
+                <span className="figure font-semibold not-italic">{lph(chart.baseline.lph)}</span> is spent just keeping the engine turning.
+              </motion.p>
             )}
           </AnimatePresence>
         </div>
-        <div className="mt-2 border-t border-line pt-2">
-          <p className="label px-1">Running total (CUSUM)</p>
+        <div className="mt-1 border-t border-line pt-2">
           <CusumStrip chart={chart} visibleWeeks={shown} />
-          <p className="px-1 text-small text-ink-2">
-            Small rises add up week by week. When the running total crosses the threshold, WattScore flags it.
+          <p className="text-small text-ink-2">
+            <span className="font-medium text-ink">Running total.</span> Small rises add up week by week. When the total crosses
+            the threshold, WattScore flags it.
           </p>
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <section className="card p-6 lg:col-span-7" aria-labelledby="flags-title">
-          <h2 id="flags-title" className="text-h3">
-            Flags
+      <section aria-labelledby="ledger-title">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="ledger-title" className="serif text-[24px] font-semibold leading-8">
+            Weekly ledger
           </h2>
-          {chart.flags.length === 0 ? (
-            <p className="mt-3 flex items-center gap-2 text-ink-2">
-              <CheckCircle2 className="size-5 text-ok" aria-hidden /> No drift flagged in {n} weeks.
-            </p>
-          ) : (
-            <ul className="mt-3 divide-y divide-line">
-              {chart.flags.map((f) => (
-                <li key={f.start_week}>
-                  <button
-                    onClick={() => setSheet(true)}
-                    className="-mx-2 flex w-[calc(100%+1rem)] flex-wrap items-center justify-between gap-3 rounded-md px-2 py-3 text-left hover:bg-surface-2"
-                  >
-                    <span>
-                      <span className="font-medium text-ink">
-                        Weeks {f.start_week}–{Math.max(...chart.weeks.filter((w) => w.flagged).map((w) => w.week))}
-                      </span>
-                      <span className="ml-2 tabular-nums text-ink-2">
-                        {litres1(f.litres)} · {naira(f.naira)}
-                      </span>
-                    </span>
-                    <span
-                      className={cn(
-                        "rounded-full px-2.5 py-0.5 text-[12px] font-medium",
-                        f.load_check.explained_by_load ? "bg-brand-soft text-brand" : "bg-flag-soft text-flag-ink",
-                      )}
-                    >
-                      {f.load_check.explained_by_load ? "Load explained" : "Not explained by load or heat"}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <section className="card flex flex-col justify-between gap-4 p-6 lg:col-span-5">
-          <div>
-            <h2 className="text-h3">What happens next</h2>
-            <p className="mt-1 text-ink-2">
-              {flag
-                ? "Fix the waste first. It costs nothing up front, and it makes the savings a lender sees real."
-                : chart.business.state === "oversized"
-                  ? "The engine is far bigger than the load. Right-sizing pays back fastest."
-                  : "Fuel is under control. See what clean energy the current spend could finance."}
-            </p>
-          </div>
-          <Button variant="secondary" asChild className="self-start">
-            <Link href={`/b/${id}/ladder`}>
-              Open the fix ladder <ArrowRight />
-            </Link>
-          </Button>
-        </section>
-      </div>
+          <p className="flex items-center gap-3 text-small text-ink-2">
+            <span className="flex items-center gap-1">
+              <Tickmark kind="tick" className="size-4" /> within band
+            </span>
+            <span className="flex items-center gap-1">
+              <Tickmark kind="above" className="size-4" /> above band
+            </span>
+            <span className="flex items-center gap-1">
+              <Tickmark kind="flag" className="size-4" /> flagged
+            </span>
+          </p>
+        </div>
+        <div className="mt-3">
+          <WeekLedger chart={chart} shown={shown} onFlag={() => setSheet(true)} />
+        </div>
+      </section>
+
+      <section className="flex flex-wrap items-center justify-between gap-4 border-t border-ink/80 pt-5">
+        <p className="max-w-2xl text-ink-2">
+          {flag
+            ? "Next: fix the waste first. It costs nothing up front, and it makes the savings a lender sees real."
+            : chart.business.state === "oversized"
+              ? "Next: the engine is far bigger than the load. Right-sizing pays back fastest."
+              : "Next: fuel is under control. See what clean energy the current spend could finance."}
+        </p>
+        <Button variant="secondary" asChild>
+          <Link href={`/b/${id}/ladder`}>
+            Open the fix ladder <ArrowRight />
+          </Link>
+        </Button>
+      </section>
 
       <EvidenceSheet flag={flag} purchases={purchases.data} open={sheet} onOpenChange={setSheet} />
-    </motion.div>
+    </div>
   );
 }

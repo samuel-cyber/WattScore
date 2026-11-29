@@ -60,8 +60,8 @@ function UploadDrop({ onDrafts }: { onDrafts: (d: Purchase[], failed?: string) =
       <h2 id="upload-title" className="text-h3">
         Add fuel records
       </h2>
-      <label className="mt-3 flex items-start gap-3 rounded-[10px] bg-surface-2 p-3 text-small">
-        <input type="checkbox" className="mt-0.5 size-4 accent-[#0F766E]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+      <label className="mt-3 flex items-start gap-3 rounded-[3px] bg-surface-2 p-3 text-small">
+        <input type="checkbox" className="mt-0.5 size-4 accent-[#10163A]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>
           I have the right to share these records. Images are sent to an AI service outside Nigeria to be read and
           aren&apos;t stored afterwards.

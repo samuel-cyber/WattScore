@@ -1,14 +1,17 @@
 import { cn } from "@/lib/utils";
 
+/** Wordmark: the name set in the serif beside a boxed auditor's tick. */
 export function Wordmark({ inverse, className }: { inverse?: boolean; className?: string }) {
+  const ink = inverse ? "#EFE7D6" : "#15182B";
   return (
-    <span className={cn("inline-flex items-center gap-2 font-semibold tracking-tight", className)}>
-      <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
-        <rect width="24" height="24" rx="6" fill="#0F766E" />
-        <path d="M5 15.5 9 9l3.5 5L15 11l4 4.5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="15" cy="11" r="1.8" fill="#F59E0B" />
+    <span className={cn("inline-flex items-baseline gap-1.5", className)}>
+      <svg viewBox="0 0 20 20" className="size-[18px] translate-y-[3px]" aria-hidden>
+        <rect x="1" y="1" width="18" height="18" rx="2" fill="none" stroke={ink} strokeWidth="1.5" />
+        <path d="M5 10.5 8.5 14 15 6" fill="none" stroke={inverse ? "#F2A516" : "#F2A516"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span className={cn("text-[17px]", inverse ? "text-white" : "text-ink")}>WattScore</span>
+      <span className="serif text-[20px] font-semibold tracking-[-0.01em]" style={{ color: ink }}>
+        WattScore
+      </span>
     </span>
   );
 }

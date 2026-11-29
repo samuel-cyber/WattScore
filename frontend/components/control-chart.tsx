@@ -17,16 +17,17 @@ import { lph as fmtLph, litres1, shortDate } from "@/lib/format";
 import { WeekStatusPill } from "./badges";
 
 const C = {
-  ink: "#0B1220",
-  ink2: "#475467",
-  line: "#E4E4DE",
-  brand: "#0F766E",
-  brandSoft: "#CCFBF1",
-  flag: "#D97706",
-  flagInk: "#B45309",
-  flagSoft: "#FEF3C7",
-  error: "#B91C1C",
-  grey: "#98A2B3",
+  ink: "#15182B",
+  ink2: "#4B4E63",
+  line: "#D6CBB3",
+  brand: "#10163A",
+  brandSoft: "#DCDEEA",
+  flag: "#F2A516",
+  flagInk: "#8A5300",
+  flagSoft: "#FBE3A8",
+  error: "#A3312A",
+  grey: "#8E90A3",
+  paper: "#F8F3E8",
 };
 
 const MARGIN = { top: 20, right: 28, left: 4, bottom: 0 };
@@ -94,7 +95,7 @@ function WeekTooltip({ active, payload, chart }: { active?: boolean; payload?: {
   end.setDate(end.getDate() + 6);
   const excess = w.intensity !== null ? w.intensity - chart.baseline.lph : null;
   return (
-    <div className="w-60 rounded-[10px] border border-line bg-surface p-3 text-small shadow-raised">
+    <div className="w-60 rounded-[3px] border border-ink/70 bg-surface p-3 text-small shadow-raised">
       <div className="flex items-center justify-between gap-2">
         <span className="font-semibold text-ink">Week {w.week}</span>
         <WeekStatusPill status={w.status} flagged={w.flagged} />
@@ -113,8 +114,8 @@ function WeekTooltip({ active, payload, chart }: { active?: boolean; payload?: {
         <dd className="figure text-right text-ink">{w.temp_c !== null ? `${w.temp_c.toFixed(1)} °C` : "—"}</dd>
       </dl>
       {w.flagged && excess !== null && (
-        <p className="mt-2 rounded-md bg-flag-soft px-2 py-1 text-flag-ink">
-          <span className="figure">+{excess.toFixed(2)} L/h</span> above baseline
+        <p className="mt-2 border-t border-line pt-2 text-flag-ink">
+          <span className="figure font-medium">+{excess.toFixed(2)} L/h</span> above baseline
         </p>
       )}
     </div>
@@ -133,7 +134,7 @@ function makeDot(chart: Chart, upper: number) {
     const w = payload.w;
     if (w.week === detected) return <g key={key} />; // drawn by the detection marker
     if (w.flagged)
-      return <circle key={key} cx={cx} cy={cy} r={5.5} fill={C.flag} stroke="#fff" strokeWidth={2} />;
+      return <circle key={key} cx={cx} cy={cy} r={5} fill={C.flag} stroke={C.paper} strokeWidth={2} />;
     const above = (w.intensity ?? 0) > upper;
     return (
       <circle
@@ -141,8 +142,8 @@ function makeDot(chart: Chart, upper: number) {
         cx={cx}
         cy={cy}
         r={4.5}
-        fill={above ? "#fff" : C.ink}
-        stroke={above ? C.flag : "#fff"}
+        fill={above ? C.paper : C.ink}
+        stroke={above ? C.flag : C.paper}
         strokeWidth={2}
       />
     );
@@ -183,6 +184,12 @@ export function ControlChartView({
             if (onWeekClick && e?.activeLabel != null) onWeekClick(Number(e.activeLabel));
           }}
         >
+          <defs>
+            <pattern id="ws-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill={C.flagSoft} fillOpacity={0.55} />
+              <line x1="0" y1="0" x2="0" y2="6" stroke={C.flag} strokeOpacity={0.28} strokeWidth="1.5" />
+            </pattern>
+          </defs>
           <CartesianGrid vertical={false} stroke={C.line} />
           <XAxis
             dataKey="week"
@@ -202,7 +209,7 @@ export function ControlChartView({
             tickLine={false}
             axisLine={false}
             width={Y_WIDTH}
-            tick={{ fill: C.ink2, fontSize: 12, fontFamily: "var(--font-geist-mono)" }}
+            tick={{ fill: C.ink2, fontSize: 12, style: { fontVariantNumeric: "tabular-nums" } }}
             label={{ value: "L/h", angle: 0, position: "top", offset: 8, fill: C.ink2, fontSize: 12 }}
           />
           <Area
@@ -218,12 +225,13 @@ export function ControlChartView({
             <ReferenceArea
               x1={g.flag.start_week - 0.5}
               x2={Math.min(g.lastFlagged, visibleWeeks) + 0.5}
-              fill={C.flagSoft}
-              fillOpacity={0.85}
+              fill="url(#ws-hatch)"
+              fillOpacity={1}
               stroke={C.flag}
-              strokeOpacity={0.35}
+              strokeOpacity={0.6}
+              strokeDasharray="3 3"
               ifOverflow="hidden"
-              label={{ value: "Drift window", position: "insideTopLeft", fill: C.flagInk, fontSize: 12, fontWeight: 600 }}
+              label={{ value: "Drift window", position: "insideBottomLeft", fill: C.flagInk, fontSize: 12, fontWeight: 600 }}
               className="animate-in fade-in-0 duration-300"
             />
           )}
@@ -248,16 +256,16 @@ export function ControlChartView({
           <Line
             dataKey="intensity"
             type="linear"
-            stroke={mode === "trend" ? "#98A2B3" : C.ink}
+            stroke={mode === "trend" ? C.grey : C.ink}
             strokeOpacity={mode === "trend" ? 0.6 : 1}
             strokeWidth={2}
             dot={mode === "weekly" ? makeDot(chart, upper) : false}
-            activeDot={interactive ? { r: 6, fill: C.ink, stroke: "#fff", strokeWidth: 2 } : false}
+            activeDot={interactive ? { r: 6, fill: C.ink, stroke: C.paper, strokeWidth: 2 } : false}
             connectNulls={false}
             isAnimationActive={false}
           />
           {missingWeeks.map((w) => (
-            <ReferenceDot key={`m${w.week}`} x={w.week} y={g.lph} r={5} fill="#fff" stroke={C.grey} strokeDasharray="2 2" />
+            <ReferenceDot key={`m${w.week}`} x={w.week} y={g.lph} r={5} fill={C.paper} stroke={C.grey} strokeDasharray="2 2" />
           ))}
           {errorWeeks.map((w) => (
             <ReferenceDot
@@ -281,18 +289,27 @@ export function ControlChartView({
               shape={(p: { cx?: number; cy?: number }) => {
                 const cx = p.cx ?? 0;
                 const cy = p.cy ?? 0;
-                // Centre the callout above the marker; drop it below if the marker sits near the top.
-                const below = cy < 44;
+                // Auditor's circle round the detection point, with a margin note on a short leader.
+                const below = cy < 48;
+                const ly = below ? cy + 34 : cy - 30;
                 return (
                   <g>
-                    <circle className="ws-pulse" cx={cx} cy={cy} r={6} fill="none" stroke={C.flag} strokeWidth={2} />
-                    <circle cx={cx} cy={cy} r={8} fill={C.flag} stroke="#fff" strokeWidth={2.5} />
-                    <g transform={`translate(${cx - 59}, ${below ? cy + 14 : cy - 38})`}>
-                      <rect width={118} height={24} rx={6} fill={C.flag} />
-                      <text x={59} y={16} textAnchor="middle" fill="#fff" fontSize={12} fontWeight={600}>
-                        Flagged week {g.flag!.detected_week}
-                      </text>
-                    </g>
+                    <circle className="ws-pulse" cx={cx} cy={cy} r={9} fill="none" stroke={C.flag} strokeWidth={1.5} />
+                    <circle cx={cx} cy={cy} r={11} fill="none" stroke={C.flag} strokeWidth={1.6} />
+                    <circle cx={cx} cy={cy} r={5} fill={C.flag} stroke={C.paper} strokeWidth={2} />
+                    <line x1={cx} y1={below ? cy + 11 : cy - 11} x2={cx} y2={below ? ly - 12 : ly + 4} stroke={C.flag} strokeWidth={1} />
+                    <text
+                      x={cx}
+                      y={ly}
+                      textAnchor="middle"
+                      fill={C.flagInk}
+                      fontSize={14}
+                      fontStyle="italic"
+                      fontWeight={600}
+                      style={{ fontFamily: "var(--font-serif)", paintOrder: "stroke", stroke: C.paper, strokeWidth: 4 }}
+                    >
+                      flagged, week {g.flag!.detected_week}
+                    </text>
                   </g>
                 );
               }}
@@ -327,7 +344,7 @@ export function CusumStrip({ chart, visibleWeeks, height = 96 }: { chart: Chart;
             tickLine={false}
             axisLine={false}
             width={Y_WIDTH}
-            tick={{ fill: C.ink2, fontSize: 11, fontFamily: "var(--font-geist-mono)" }}
+            tick={{ fill: C.ink2, fontSize: 11, style: { fontVariantNumeric: "tabular-nums" } }}
           />
           <Area
             dataKey="cusum"

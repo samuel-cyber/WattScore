@@ -16,29 +16,29 @@ export function CoverageGauge({ ratio, min }: { ratio: number | null; min: numbe
   const below = ratio != null && ratio < min;
   const [tx, ty] = pt(min);
   const [ix, iy] = [cx + (R - 16) * ((tx - cx) / R), cy + (R - 16) * ((ty - cy) / R)];
-  const color = below ? "#D97706" : "#0F766E";
+  const color = below ? "#F2A516" : "#10163A";
 
   return (
     <figure className="flex flex-col items-center">
       <svg viewBox="0 0 200 116" className="w-full max-w-[260px]" role="img" aria-label={ratio != null ? `Coverage ratio ${ratio.toFixed(2)} against a lender minimum of ${min.toFixed(2)}` : "Enter a quote to see the coverage ratio"}>
-        <path d={arc} fill="none" stroke="#F1F1EC" strokeWidth={14} strokeLinecap="round" />
+        <path d={arc} fill="none" stroke="#E5DCC8" strokeWidth={10} strokeLinecap="butt" />
         {ratio != null && (
           <motion.path
             d={arc}
             fill="none"
             stroke={color}
-            strokeWidth={14}
-            strokeLinecap="round"
+            strokeWidth={10}
+            strokeLinecap="butt"
             initial={false}
             animate={{ pathLength: Math.max(frac, 0.001) }}
             transition={{ duration: 0.5, ease: "easeOut" }}
           />
         )}
-        <line x1={ix} y1={iy} x2={tx + (tx - cx) * 0.12} y2={ty + (ty - cy) * 0.12} stroke="#0B1220" strokeWidth={2.5} strokeLinecap="round" />
-        <text x={cx} y={cy - 18} textAnchor="middle" fontSize={30} fontWeight={600} fill="#0B1220" style={{ fontFamily: "var(--font-geist-mono)" }}>
+        <line x1={ix} y1={iy} x2={tx + (tx - cx) * 0.12} y2={ty + (ty - cy) * 0.12} stroke="#15182B" strokeWidth={2.5} strokeLinecap="round" />
+        <text x={cx} y={cy - 18} textAnchor="middle" fontSize={30} fontWeight={600} fill="#15182B" style={{ fontFamily: "var(--font-serif)" }}>
           {ratio != null ? `${ratio.toFixed(2)}×` : "—"}
         </text>
-        <text x={cx} y={cy + 2} textAnchor="middle" fontSize={11} fill="#475467">
+        <text x={cx} y={cy + 2} textAnchor="middle" fontSize={11} fill="#4B4E63">
           coverage at this quote
         </text>
       </svg>
