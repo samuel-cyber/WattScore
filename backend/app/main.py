@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from app import errors
+from app import cors, errors
 from app.errors import ApiError, insufficient_data, validation
 from app.extract import MAX_BYTES as MAX_UPLOAD_BYTES, Extractor
 from app.rounding import round_json
@@ -56,11 +56,8 @@ app = FastAPI(title="WattScore API", version=VERSION)
 errors.install(app)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        o.strip()
-        for o in os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
-        if o.strip()
-    ],
+    allow_origins=cors.allowed_origins(os.environ),
+    allow_origin_regex=cors.origin_regex(os.environ),
     allow_methods=["GET", "POST"],
     allow_headers=["content-type"],
 )

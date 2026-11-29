@@ -2,6 +2,7 @@ services:
   - type: web
     name: wattscore-api
     runtime: python
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
@@ -9,5 +10,13 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
+      - key: LLM_MODEL
+        value: claude-sonnet-5-5
+      - key: LLM_API_KEY
+        sync: false
       - key: ALLOWED_ORIGINS
+        sync: false
+      - key: VERCEL_PROJECT_NAME
+        sync: false
+      - key: VERCEL_TEAM_SLUG
         sync: false
