@@ -8,7 +8,7 @@
       "amount_paid": 358750,
       "bank_amount": 358750,
       "source": "bank_alert",
-      "confidence": 0.98,
+      "confidence": 0.97,
       "confirmed": false,
       "check": {
         "hard_flag": false,
@@ -21,5 +21,5 @@
     }
   ],
   "cached": true,
-  "model": "golden-ground-truth"
+  "model": "anthropic/claude-haiku-5-5"
 }
