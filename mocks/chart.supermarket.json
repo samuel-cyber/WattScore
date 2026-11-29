@@ -5,12 +5,12 @@
     "city": "Surulere, Lagos",
     "sector": "retail with cooling",
     "is_synthetic": true,
-    "generator_kva": 40,
-    "headline": "₦432,548 unaccounted since week 7",
+    "generator_kva": 40.0,
+    "headline": "₦272,125 unaccounted since week 7",
     "state": "drift"
   },
   "generator": {
-    "kva": 40,
+    "kva": 40.0,
     "rated_kw": 32.0,
     "power_factor": 0.8,
     "fuel_type": "diesel",
@@ -39,159 +39,159 @@
     {
       "week": 1,
       "start_date": "2026-09-07",
-      "litres": 329.6,
-      "hours": 77.0,
-      "intensity": 4.28,
+      "litres": 365.0,
+      "hours": 80.0,
+      "intensity": 4.562,
       "rolling4": null,
-      "cusum": 0.0,
+      "cusum": 0.721,
       "flagged": false,
       "status": "ok",
-      "temp_c": null
+      "temp_c": 25.5
     },
     {
       "week": 2,
       "start_date": "2026-09-14",
-      "litres": 334.9,
-      "hours": 77.0,
-      "intensity": 4.35,
+      "litres": 350.0,
+      "hours": 78.0,
+      "intensity": 4.487,
       "rolling4": null,
-      "cusum": 0.0,
+      "cusum": 1.092,
       "flagged": false,
       "status": "ok",
-      "temp_c": null
+      "temp_c": 25.5
     },
     {
       "week": 3,
       "start_date": "2026-09-21",
-      "litres": 324.9,
-      "hours": 77.0,
-      "intensity": 4.22,
+      "litres": 310.0,
+      "hours": 74.0,
+      "intensity": 4.189,
       "rolling4": null,
-      "cusum": 0.0,
+      "cusum": 0.076,
       "flagged": false,
       "status": "ok",
-      "temp_c": null
+      "temp_c": 25.7
     },
     {
       "week": 4,
       "start_date": "2026-09-28",
-      "litres": 337.3,
+      "litres": 340.0,
       "hours": 77.0,
-      "intensity": 4.38,
-      "rolling4": 4.308,
-      "cusum": 0.0,
+      "intensity": 4.416,
+      "rolling4": 4.417,
+      "cusum": 0.114,
       "flagged": false,
       "status": "ok",
-      "temp_c": null
+      "temp_c": 25.9
     },
     {
       "week": 5,
       "start_date": "2026-10-05",
-      "litres": 331.9,
-      "hours": 77.0,
-      "intensity": 4.31,
-      "rolling4": 4.315,
+      "litres": 335.0,
+      "hours": 79.0,
+      "intensity": 4.241,
+      "rolling4": 4.334,
       "cusum": 0.0,
       "flagged": false,
       "status": "ok",
-      "temp_c": null
+      "temp_c": 25.7
     },
     {
       "week": 6,
       "start_date": "2026-10-12",
-      "litres": 328.0,
-      "hours": 77.0,
-      "intensity": 4.26,
-      "rolling4": 4.292,
+      "litres": 335.0,
+      "hours": 78.0,
+      "intensity": 4.295,
+      "rolling4": 4.286,
       "cusum": 0.0,
       "flagged": false,
       "status": "ok",
-      "temp_c": null
+      "temp_c": 26.1
     },
     {
       "week": 7,
       "start_date": "2026-10-19",
-      "litres": 368.8,
-      "hours": 77.0,
-      "intensity": 4.79,
-      "rolling4": 4.435,
-      "cusum": 1.779,
+      "litres": 360.0,
+      "hours": 76.0,
+      "intensity": 4.737,
+      "rolling4": 4.419,
+      "cusum": 1.532,
       "flagged": false,
       "status": "ok",
-      "temp_c": null
+      "temp_c": 26.7
     },
     {
       "week": 8,
       "start_date": "2026-10-26",
-      "litres": 374.2,
-      "hours": 77.0,
-      "intensity": 4.86,
-      "rolling4": 4.555,
-      "cusum": 3.884,
+      "litres": 380.0,
+      "hours": 80.0,
+      "intensity": 4.75,
+      "rolling4": 4.505,
+      "cusum": 3.125,
       "flagged": false,
       "status": "ok",
-      "temp_c": null
+      "temp_c": 26.8
     },
     {
       "week": 9,
       "start_date": "2026-11-02",
-      "litres": 369.6,
-      "hours": 77.0,
-      "intensity": 4.8,
-      "rolling4": 4.678,
-      "cusum": 5.709,
+      "litres": 365.0,
+      "hours": 78.0,
+      "intensity": 4.679,
+      "rolling4": 4.615,
+      "cusum": 4.39,
       "flagged": true,
       "status": "ok",
-      "temp_c": null
+      "temp_c": 26.6
     },
     {
       "week": 10,
       "start_date": "2026-11-09",
-      "litres": 375.8,
+      "litres": 365.0,
       "hours": 77.0,
-      "intensity": 4.88,
-      "rolling4": 4.832,
-      "cusum": 7.907,
+      "intensity": 4.74,
+      "rolling4": 4.727,
+      "cusum": 5.938,
       "flagged": true,
       "status": "ok",
-      "temp_c": null
+      "temp_c": 27.0
     },
     {
       "week": 11,
       "start_date": "2026-11-16",
-      "litres": 371.9,
-      "hours": 77.0,
-      "intensity": 4.83,
-      "rolling4": 4.843,
-      "cusum": 9.872,
+      "litres": 360.0,
+      "hours": 79.0,
+      "intensity": 4.557,
+      "rolling4": 4.682,
+      "cusum": 6.633,
       "flagged": true,
       "status": "ok",
-      "temp_c": null
+      "temp_c": 27.4
     },
     {
       "week": 12,
       "start_date": "2026-11-23",
-      "litres": 373.4,
-      "hours": 77.0,
-      "intensity": 4.85,
-      "rolling4": 4.84,
-      "cusum": 11.93,
+      "litres": 325.0,
+      "hours": 75.0,
+      "intensity": 4.333,
+      "rolling4": 4.579,
+      "cusum": 6.288,
       "flagged": true,
       "status": "ok",
-      "temp_c": null
+      "temp_c": 27.5
     }
   ],
   "flags": [
     {
       "start_week": 7,
       "detected_week": 9,
-      "litres": 247.2,
-      "naira": 432548,
-      "co2_kg": 662.4,
-      "litres_at_detection": 119.4,
-      "naira_at_detection": 208863,
+      "litres": 155.5,
+      "naira": 272125,
+      "co2_kg": 416.7,
+      "litres_at_detection": 98.8,
+      "naira_at_detection": 172900,
       "load_check": {
-        "temp_anomaly_c": null,
+        "temp_anomaly_c": 1.3,
         "equipment_changes": [],
         "explained_by_load": false
       },
@@ -206,12 +206,10 @@
         "hour-meter problems"
       ],
       "purchase_ids": [
+        "sm-p019",
         "sm-p016",
-        "sm-p014",
-        "sm-p015",
         "sm-p017",
         "sm-p018",
-        "sm-p019",
         "sm-p020",
         "sm-p021",
         "sm-p022",
@@ -226,9 +224,9 @@
     }
   ],
   "totals": {
-    "litres_bought": 4220.0,
-    "naira_spent": 7379300,
+    "litres_bought": 4190.0,
+    "naira_spent": 7286700,
     "weeks": 12
   },
-  "price_per_litre": 1750.0
+  "price_per_litre": 1750
 }

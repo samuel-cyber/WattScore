@@ -1,0 +1,72 @@
+[
+  {
+    "rank": 1,
+    "key": "fuel_control",
+    "name": "Weekly fuel-control routine",
+    "summary": "No unexplained drift right now. Keep logging deliveries and hours weekly to stay that way.",
+    "capex_naira": 0,
+    "naira_per_month": 0,
+    "litres_per_month": 0.0,
+    "co2_kg_per_month": 0.0,
+    "payback_months": null,
+    "detail": {},
+    "assumptions": [
+      "No active drift, so no saving is claimed"
+    ],
+    "is_illustrative_cost": false
+  },
+  {
+    "rank": 2,
+    "key": "right_size",
+    "name": "Right-size the generator",
+    "summary": "Swap the 60 kVA generator for a 30 kVA one sized to the measured load.",
+    "capex_naira": null,
+    "naira_per_month": 1008232,
+    "litres_per_month": 576.1,
+    "co2_kg_per_month": 1544.0,
+    "payback_months": null,
+    "detail": {
+      "from_kva": 60.0,
+      "to_kva": 30,
+      "load_kw": 12.0,
+      "headroom": 2.0,
+      "lph_before": 4.86,
+      "lph_after": 4.068,
+      "litres_per_week": 133.1
+    },
+    "assumptions": [
+      "Same 12.0 kW average load as the calibration run",
+      "Keeps 2.0x headroom for start-up loads",
+      "168 generator hours a week",
+      "Enter a real quote for the smaller generator"
+    ],
+    "is_illustrative_cost": false
+  },
+  {
+    "rank": 3,
+    "key": "solar_daytime",
+    "name": "Solar for daytime load",
+    "summary": "About 35.3 kWp of solar to cover daytime load, so the generator runs only outside sun hours.",
+    "capex_naira": null,
+    "naira_per_month": 2577866,
+    "litres_per_month": 1473.1,
+    "co2_kg_per_month": 3947.8,
+    "payback_months": null,
+    "detail": {
+      "daytime_hours_per_week": 70.0,
+      "daytime_load_kw": 12.0,
+      "baseline_lph": 4.86,
+      "performance_ratio": 0.75,
+      "peak_sun_hours": 4.535,
+      "kwp": 35.3
+    },
+    "assumptions": [
+      "10 daytime generator hours a day, 7 days a week",
+      "Displaced fuel at the 4.86 L/h baseline",
+      "Performance ratio 0.75",
+      "4.54 peak sun hours a day (NASA POWER, 2025 annual mean)",
+      "Enter an installer quote"
+    ],
+    "is_illustrative_cost": false
+  }
+]

@@ -1,0 +1,72 @@
+[
+  {
+    "rank": 1,
+    "key": "fuel_control",
+    "name": "Weekly fuel-control routine",
+    "summary": "No unexplained drift right now. Keep logging deliveries and hours weekly to stay that way.",
+    "capex_naira": 0,
+    "naira_per_month": 0,
+    "litres_per_month": 0.0,
+    "co2_kg_per_month": 0.0,
+    "payback_months": null,
+    "detail": {},
+    "assumptions": [
+      "No active drift, so no saving is claimed"
+    ],
+    "is_illustrative_cost": false
+  },
+  {
+    "rank": 2,
+    "key": "right_size",
+    "name": "Right-size the generator",
+    "summary": "Swap the 20 kVA generator for a 15 kVA one sized to the measured load.",
+    "capex_naira": null,
+    "naira_per_month": 53346,
+    "litres_per_month": 30.5,
+    "co2_kg_per_month": 81.7,
+    "payback_months": null,
+    "detail": {
+      "from_kva": 20.0,
+      "to_kva": 15,
+      "load_kw": 9.0,
+      "headroom": 1.25,
+      "lph_before": 2.985,
+      "lph_after": 2.853,
+      "litres_per_week": 7.0
+    },
+    "assumptions": [
+      "Same 9.0 kW average load as the calibration run",
+      "Keeps 1.25x headroom for start-up loads",
+      "53 generator hours a week",
+      "Enter a real quote for the smaller generator"
+    ],
+    "is_illustrative_cost": false
+  },
+  {
+    "rank": 3,
+    "key": "solar_daytime",
+    "name": "Solar for daytime load",
+    "summary": "About 23.8 kWp of solar to cover daytime load, so the generator runs only outside sun hours.",
+    "capex_naira": null,
+    "naira_per_month": 1206338,
+    "litres_per_month": 689.3,
+    "co2_kg_per_month": 1847.4,
+    "payback_months": null,
+    "detail": {
+      "daytime_hours_per_week": 53.3,
+      "daytime_load_kw": 9.0,
+      "baseline_lph": 2.985,
+      "performance_ratio": 0.75,
+      "peak_sun_hours": 4.535,
+      "kwp": 23.8
+    },
+    "assumptions": [
+      "9 daytime generator hours a day, 6 days a week",
+      "Displaced fuel at the 2.98 L/h baseline",
+      "Performance ratio 0.75",
+      "4.54 peak sun hours a day (NASA POWER, 2025 annual mean)",
+      "Enter an installer quote"
+    ],
+    "is_illustrative_cost": false
+  }
+]

@@ -5,12 +5,12 @@
     "name": "Weekly fuel-control routine",
     "summary": "Log every delivery and the hour meter each week, and match receipts to bank alerts.",
     "capex_naira": 0,
-    "naira_per_month": 312155,
-    "litres_per_month": 178.4,
-    "co2_kg_per_month": 478.0,
+    "naira_per_month": 196384,
+    "litres_per_month": 112.2,
+    "co2_kg_per_month": 300.7,
     "payback_months": 0.0,
     "detail": {
-      "excess_litres_per_week": 41.2,
+      "excess_litres_per_week": 25.9,
       "flag_start_week": 7,
       "flag_weeks": 6
     },
@@ -26,9 +26,9 @@
     "name": "Right-size the generator",
     "summary": "Swap the 40 kVA generator for a 30 kVA one sized to the measured load.",
     "capex_naira": null,
-    "naira_per_month": 154035,
-    "litres_per_month": 88.0,
-    "co2_kg_per_month": 235.9,
+    "naira_per_month": 155202,
+    "litres_per_month": 88.7,
+    "co2_kg_per_month": 237.7,
     "payback_months": null,
     "detail": {
       "from_kva": 40.0,
@@ -37,12 +37,12 @@
       "headroom": 2.0,
       "lph_before": 4.3,
       "lph_after": 4.036,
-      "litres_per_week": 20.3
+      "litres_per_week": 20.5
     },
     "assumptions": [
       "Same 11.9 kW average load as the calibration run",
       "Keeps 2.0x headroom for start-up loads",
-      "77 generator hours a week",
+      "78 generator hours a week",
       "Enter a real quote for the smaller generator"
     ],
     "is_illustrative_cost": false
@@ -51,23 +51,25 @@
     "rank": 3,
     "key": "solar_daytime",
     "name": "Solar for daytime load",
-    "summary": "Cover daytime load with solar so the generator runs only outside sun hours.",
+    "summary": "About 27.9 kWp of solar to cover daytime load, so the generator runs only outside sun hours.",
     "capex_naira": null,
     "naira_per_month": 1824662,
     "litres_per_month": 1042.7,
     "co2_kg_per_month": 2794.3,
     "payback_months": null,
     "detail": {
-      "daytime_hours_per_week": 56,
+      "daytime_hours_per_week": 56.0,
       "daytime_load_kw": 11.9,
       "baseline_lph": 4.3,
-      "performance_ratio": 0.75
+      "performance_ratio": 0.75,
+      "peak_sun_hours": 4.535,
+      "kwp": 27.9
     },
     "assumptions": [
       "8 daytime generator hours a day, 7 days a week",
       "Displaced fuel at the 4.30 L/h baseline",
       "Performance ratio 0.75",
-      "System size waits for peak sun hours",
+      "4.54 peak sun hours a day (NASA POWER, 2025 annual mean)",
       "Enter an installer quote"
     ],
     "is_illustrative_cost": false

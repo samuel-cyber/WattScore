@@ -1,0 +1,191 @@
+{
+  "business": {
+    "id": "print_press",
+    "name": "Adeyemi Print Press",
+    "city": "Ojota, Lagos",
+    "sector": "printing",
+    "is_synthetic": true,
+    "generator_kva": 20.0,
+    "headline": "No anomaly found",
+    "state": "clean"
+  },
+  "generator": {
+    "kva": 20.0,
+    "rated_kw": 16.0,
+    "power_factor": 0.8,
+    "fuel_type": "diesel",
+    "f0": 0.033,
+    "f1": 0.273,
+    "full_load_lph": 4.896,
+    "no_load_lph": 0.528
+  },
+  "calibration": {
+    "hours_start": 3120.0,
+    "hours_end": 3124.0,
+    "litres_refilled": 11.9,
+    "baseline_lph": 2.985,
+    "implied_load_kw": 9.0,
+    "implied_load_pct": 56.2,
+    "plausibility": "inside",
+    "message": "3.0 L/h is inside the expected range for a 20 kVA generator (0.4 to 6.1 L/h). It implies an average load of about 9.0 kW (56% of capacity)."
+  },
+  "baseline": {
+    "lph": 2.985,
+    "sigma": 0.149,
+    "k": 0.5,
+    "h": 4.0
+  },
+  "weeks": [
+    {
+      "week": 1,
+      "start_date": "2026-09-07",
+      "litres": 160.0,
+      "hours": 52.0,
+      "intensity": 3.077,
+      "rolling4": null,
+      "cusum": 0.116,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.5
+    },
+    {
+      "week": 2,
+      "start_date": "2026-09-14",
+      "litres": 155.0,
+      "hours": 52.0,
+      "intensity": 2.981,
+      "rolling4": null,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.5
+    },
+    {
+      "week": 3,
+      "start_date": "2026-09-21",
+      "litres": 160.0,
+      "hours": 54.0,
+      "intensity": 2.963,
+      "rolling4": null,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.7
+    },
+    {
+      "week": 4,
+      "start_date": "2026-09-28",
+      "litres": 160.0,
+      "hours": 53.0,
+      "intensity": 3.019,
+      "rolling4": 3.009,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.9
+    },
+    {
+      "week": 5,
+      "start_date": "2026-10-05",
+      "litres": 160.0,
+      "hours": 53.0,
+      "intensity": 3.019,
+      "rolling4": 2.995,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 25.7
+    },
+    {
+      "week": 6,
+      "start_date": "2026-10-12",
+      "litres": 170.0,
+      "hours": 53.0,
+      "intensity": 3.208,
+      "rolling4": 3.052,
+      "cusum": 0.991,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 26.1
+    },
+    {
+      "week": 7,
+      "start_date": "2026-10-19",
+      "litres": 150.0,
+      "hours": 52.0,
+      "intensity": 2.885,
+      "rolling4": 3.033,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 26.7
+    },
+    {
+      "week": 8,
+      "start_date": "2026-10-26",
+      "litres": 165.0,
+      "hours": 56.0,
+      "intensity": 2.946,
+      "rolling4": 3.014,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 26.8
+    },
+    {
+      "week": 9,
+      "start_date": "2026-11-02",
+      "litres": 145.0,
+      "hours": 52.0,
+      "intensity": 2.788,
+      "rolling4": 2.958,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 26.6
+    },
+    {
+      "week": 10,
+      "start_date": "2026-11-09",
+      "litres": 160.0,
+      "hours": 56.0,
+      "intensity": 2.857,
+      "rolling4": 2.87,
+      "cusum": 0.0,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 27.0
+    },
+    {
+      "week": 11,
+      "start_date": "2026-11-16",
+      "litres": 180.0,
+      "hours": 55.0,
+      "intensity": 3.273,
+      "rolling4": 2.968,
+      "cusum": 1.428,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 27.4
+    },
+    {
+      "week": 12,
+      "start_date": "2026-11-23",
+      "litres": 155.0,
+      "hours": 52.0,
+      "intensity": 2.981,
+      "rolling4": 2.977,
+      "cusum": 0.899,
+      "flagged": false,
+      "status": "ok",
+      "temp_c": 27.5
+    }
+  ],
+  "flags": [],
+  "totals": {
+    "litres_bought": 1920.0,
+    "naira_spent": 3327300,
+    "weeks": 12
+  },
+  "price_per_litre": 1750
+}

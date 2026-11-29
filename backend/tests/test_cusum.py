@@ -1,6 +1,4 @@
-import json
 from datetime import date
-from pathlib import Path
 
 import pytest
 
@@ -9,9 +7,9 @@ from engine.cusum import estimate_sigma, extract_flags, run_cusum
 from tests.conftest import SUPERMARKET_INTENSITY, make_weeks
 
 I0 = 4.3
-# CUSUM values in the committed supermarket mock (rounded to 3 dp there).
-MOCK_CHART = Path(__file__).resolve().parents[2] / "mocks" / "chart.supermarket.json"
-EXPECTED_CUSUM = [w["cusum"] for w in json.loads(MOCK_CHART.read_text())["weeks"]]
+# CUSUM for the fixed supermarket intensities, as printed by the first mock script
+# (first mock, commit c41e42b: 1.779, 3.884, 5.709, 7.907, 9.872, 11.93).
+EXPECTED_CUSUM = [0, 0, 0, 0, 0, 0, 1.7791, 3.8837, 5.7093, 7.9070, 9.8721, 11.9302]
 
 
 def test_sigma_uses_floor():
@@ -22,7 +20,7 @@ def test_sigma_uses_floor():
 
 def test_supermarket_cusum(supermarket_weeks):
     weeks = run_cusum(supermarket_weeks, I0, 0.215)
-    assert [w.cusum for w in weeks] == pytest.approx(EXPECTED_CUSUM, abs=5e-4)
+    assert [w.cusum for w in weeks] == pytest.approx(EXPECTED_CUSUM, abs=1e-4)
     assert [w.week for w in weeks if w.flagged] == [9, 10, 11, 12]
 
 

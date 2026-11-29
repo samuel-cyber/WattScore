@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from pydantic import TypeAdapter
 
-from app.schemas import BusinessSummary, ControlChart, Financing, Purchase, Rung
+from app.schemas import BusinessSummary, Certificate, ControlChart, Financing, Portfolio, Purchase, Rung
 
 MOCKS = Path(__file__).resolve().parents[2] / "mocks"
 
@@ -17,7 +17,10 @@ MODELS = {
     "purchases": list[Purchase],
     "ladder": list[Rung],
     "financing": Financing,
+    "certificate": Certificate,
+    "portfolio": Portfolio,
 }
+SCENARIOS = ["supermarket", "print_press", "cold_room"]
 
 MOCK_FILES = sorted(MOCKS.glob("*.json"))
 
@@ -38,3 +41,9 @@ def test_demo_is_synthetic():
     demo = json.loads((MOCKS / "demo.json").read_text(encoding="utf-8"))
     assert {b["id"] for b in demo} == {"supermarket", "print_press", "cold_room"}
     assert all(b["is_synthetic"] for b in demo)
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS)
+@pytest.mark.parametrize("endpoint", ["chart", "purchases", "ladder", "financing", "certificate"])
+def test_every_scenario_has_every_mock(scenario, endpoint):
+    assert (MOCKS / f"{endpoint}.{scenario}.json").exists()

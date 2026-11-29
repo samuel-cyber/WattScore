@@ -369,3 +369,17 @@ def test_extract_is_not_available_yet(client):
 def test_cors_allows_localhost(client):
     r = client.get("/health", headers={"Origin": "http://localhost:3000"})
     assert r.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+def test_mocks_match_the_live_api(client, monkeypatch):
+    """mocks/ must be what the API returns; rerun scripts/dump_mocks.py if this fails."""
+    import json
+    from pathlib import Path
+
+    mocks = Path(__file__).resolve().parents[2] / "mocks"
+    monkeypatch.setattr(main, "store", Store(clock=lambda: NOW))
+    assert json.loads((mocks / "demo.json").read_text()) == client.get("/demo").json()
+    for sc in SCENARIOS:
+        for ep in ["chart", "purchases", "ladder", "financing", "certificate"]:
+            live = client.get(f"/businesses/{sc}/{ep}").json()
+            assert json.loads((mocks / f"{ep}.{sc}.json").read_text()) == live, (sc, ep)

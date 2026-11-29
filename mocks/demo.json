@@ -5,8 +5,8 @@
     "city": "Surulere, Lagos",
     "sector": "retail with cooling",
     "is_synthetic": true,
-    "generator_kva": 40,
-    "headline": "₦432,548 unaccounted since week 7",
+    "generator_kva": 40.0,
+    "headline": "₦272,125 unaccounted since week 7",
     "state": "drift"
   },
   {
@@ -15,7 +15,7 @@
     "city": "Ojota, Lagos",
     "sector": "printing",
     "is_synthetic": true,
-    "generator_kva": 20,
+    "generator_kva": 20.0,
     "headline": "No anomaly found",
     "state": "clean"
   },
@@ -25,8 +25,8 @@
     "city": "Mile 12, Lagos",
     "sector": "cold storage",
     "is_synthetic": true,
-    "generator_kva": 60,
-    "headline": "Generator about twice the size it needs",
+    "generator_kva": 60.0,
+    "headline": "133 L a week burned keeping a 60 kVA engine turning",
     "state": "oversized"
   }
 ]

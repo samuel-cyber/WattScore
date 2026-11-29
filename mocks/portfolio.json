@@ -1,0 +1,37 @@
+{
+  "businesses": [
+    {
+      "id": "supermarket",
+      "name": "Bello Supermarket",
+      "city": "Surulere, Lagos",
+      "sector": "retail with cooling",
+      "is_synthetic": true,
+      "generator_kva": 40.0,
+      "headline": "₦272,125 unaccounted since week 7",
+      "state": "drift"
+    },
+    {
+      "id": "print_press",
+      "name": "Adeyemi Print Press",
+      "city": "Ojota, Lagos",
+      "sector": "printing",
+      "is_synthetic": true,
+      "generator_kva": 20.0,
+      "headline": "No anomaly found",
+      "state": "clean"
+    },
+    {
+      "id": "cold_room",
+      "name": "Okafor Cold Room",
+      "city": "Mile 12, Lagos",
+      "sector": "cold storage",
+      "is_synthetic": true,
+      "generator_kva": 60.0,
+      "headline": "133 L a week burned keeping a 60 kVA engine turning",
+      "state": "oversized"
+    }
+  ],
+  "litres_identified": 155.5,
+  "naira_identified": 272125,
+  "co2_kg_identified": 416.7
+}
